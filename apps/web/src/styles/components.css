@@ -279,7 +279,8 @@ textarea {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
   border-bottom: 2px solid var(--ink);
   padding-bottom: 0.35rem;
   margin-bottom: 1rem;

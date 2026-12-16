@@ -137,6 +137,48 @@
   gap: 0.25rem 1.4rem;
   overflow-x: auto;
   scrollbar-width: none;
+  /* Scroll hint: a soft shadow appears at an edge only while more links lie beyond it.
+     The paper-coloured covers scroll with the content and hide each shadow once that end is reached. */
+  background:
+    linear-gradient(to right, var(--paper) 40%, rgb(250 248 243 / 0)) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 40%, rgb(250 248 243 / 0)) right center / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(28 27 25 / 0.22), transparent) left center / 0.9rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(28 27 25 / 0.22), transparent) right center / 0.9rem 100% no-repeat scroll;
+}
+
+/* Where scroll-driven animations exist, fade the links themselves at an edge that has more beyond it.
+   With nothing to scroll (wide screens) the timeline is inactive and both fades stay at 0. */
+@property --nav-fade-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --nav-fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes nav-edge-fade {
+  0% { --nav-fade-l: 0px; --nav-fade-r: 48px; }
+  12%, 88% { --nav-fade-l: 48px; --nav-fade-r: 48px; }
+  100% { --nav-fade-l: 48px; --nav-fade-r: 0px; }
+}
+
+@supports (animation-timeline: scroll(x self)) {
+  .site-nav ul {
+    background: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--nav-fade-l),
+      #000 calc(100% - var(--nav-fade-r)),
+      transparent
+    );
+    animation: nav-edge-fade linear both;
+    animation-timeline: scroll(x self);
+  }
 }
 
 .site-nav a {
