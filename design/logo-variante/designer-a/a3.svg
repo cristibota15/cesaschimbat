@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120" role="img" aria-label="Ce s-a schimbat">
+  <title>Ce s-a schimbat</title>
+  <g font-family='Charter, "Iowan Old Style", Georgia, serif'>
+    <text x="112" y="94" font-size="58" text-anchor="end" textLength="72" lengthAdjust="spacingAndGlyphs" fill="#1c1b19">Ce</text>
+    <text x="170" y="94" font-size="58" textLength="276" lengthAdjust="spacingAndGlyphs" fill="#1c1b19">schimbat</text>
+    <!-- proofreader's insertion: s-a written above the line -->
+    <text x="141" y="46" font-size="40" font-style="italic" text-anchor="middle" fill="#7d2321">s-a</text>
+  </g>
+  <!-- caret, below the line pointing up to the insertion -->
+  <path d="M127 106 L141 70 L155 106" fill="none" stroke="#7d2321" stroke-width="4"/>
+</svg>

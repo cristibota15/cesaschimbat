@@ -35,6 +35,27 @@
   letter-spacing: 0.01em;
 }
 
+.wordmark-dash {
+  display: inline-block;
+  width: 0.34em;
+  height: 0.13em;
+  margin: 0 0.05em;
+  vertical-align: 0.24em;
+  overflow: hidden;
+  color: transparent;
+  background: var(--accent);
+}
+
+@media (forced-colors: active) {
+  .wordmark-dash {
+    color: inherit;
+    background: none;
+    width: auto;
+    height: auto;
+    vertical-align: baseline;
+  }
+}
+
 .wordmark-tag {
   font-size: 0.78rem;
   color: var(--ink-3);

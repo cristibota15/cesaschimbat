@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120">
+  <title>Ce s-a schimbat</title>
+  <g transform="translate(16 20) scale(1.25)">
+    <rect width="64" height="64" rx="14" fill="#1c1b19"/>
+    <rect x="10" y="14" width="32" height="14" rx="2.5" fill="#f6dad5"/>
+    <rect x="7" y="19.5" width="38" height="3" rx="1" fill="#861b15"/>
+    <rect x="10" y="36" width="44" height="14" rx="2.5" fill="#d9eed9"/>
+  </g>
+  <text x="118" y="75" font-family="Charter, 'Iowan Old Style', Georgia, serif" font-size="44" font-weight="700" fill="#1c1b19" letter-spacing="-0.5">Ce s-a schimbat</text>
+</svg>

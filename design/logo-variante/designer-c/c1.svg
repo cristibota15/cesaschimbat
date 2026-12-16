@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120" role="img" aria-label="Ce s-a schimbat">
+  <title>Ce s-a schimbat</title>
+  <rect x="8" y="12" width="96" height="96" rx="10" fill="#7d2321"/>
+  <text x="56" y="76" text-anchor="middle" font-family="Charter, &quot;Iowan Old Style&quot;, Georgia, serif" font-weight="700" font-size="46" fill="#faf8f3" letter-spacing="-1">Ce<tspan fill="#f6e27f">?</tspan></text>
+  <text x="126" y="66" font-family="Charter, &quot;Iowan Old Style&quot;, Georgia, serif" font-weight="700" font-size="40" fill="#1c1b19">Ce s-a schimbat</text>
+  <text x="128" y="94" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" letter-spacing="0.6" fill="#7d2321">cesaschimbat.ro</text>
+</svg>

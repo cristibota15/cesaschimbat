@@ -1,6 +1,6 @@
-/* Design tokens. Light is the reference theme; dark follows the system preference. */
+/* Design tokens. One theme only: warm paper, like a newspaper page (owner's choice), also when the system is in dark mode. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --paper: #faf8f3;
   --paper-raised: #ffffff;
@@ -42,36 +42,3 @@
   --gutter: clamp(1rem, 3vw, 2rem);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #171614;
-    --paper-raised: #1f1d1a;
-    --paper-sunk: #24221e;
-    --ink: #ebe7de;
-    --ink-2: #c9c3b7;
-    --ink-3: #a7a195;
-    --rule: #39362f;
-    --rule-strong: #5a554b;
-    --accent: #e0948c;
-    --link: #93bcf0;
-    --link-hover: #c4dcfa;
-    --focus: #93bcf0;
-
-    --ok: #86c99b;
-    --ok-bg: #1d3124;
-    --warn: #e5b866;
-    --warn-bg: #382b14;
-    --bad: #f2928a;
-    --bad-bg: #3c1e1b;
-    --neutral: #bdb7ab;
-    --neutral-bg: #2b2925;
-    --info-bg: #1c2837;
-
-    --mark-bg: #6e5c10;
-    --mark-ink: #fff8dc;
-    --ins-bg: #1d3a25;
-    --ins-ink: #a9e0b8;
-    --del-bg: #44201c;
-    --del-ink: #f6b1aa;
-  }
-}

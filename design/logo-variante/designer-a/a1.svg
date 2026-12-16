@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120" role="img" aria-label="Ce s-a schimbat">
+  <title>Ce s-a schimbat</title>
+  <g font-family='Charter, "Iowan Old Style", Georgia, serif' fill="#1c1b19">
+    <text x="146" y="70" font-size="54" text-anchor="end" textLength="112" lengthAdjust="spacingAndGlyphs">Ce s</text>
+    <text x="186" y="70" font-size="54" textLength="262" lengthAdjust="spacingAndGlyphs">a schimbat</text>
+  </g>
+  <!-- the hyphen as a revision mark -->
+  <rect x="152" y="49" width="28" height="7" fill="#7d2321"/>
+  <rect x="34" y="88" width="414" height="1" fill="#1c1b19" opacity=".25"/>
+  <text x="34" y="106" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" letter-spacing="2.4" fill="#1c1b19" opacity=".75">CODUL FISCAL · NORME · PROCEDURĂ — LA ZI</text>
+</svg>

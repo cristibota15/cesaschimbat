@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ce s-a schimbat">
+  <title>Ce s-a schimbat</title>
+  <rect width="64" height="64" rx="10" fill="#1c1b19"/>
+  <rect x="9" y="12" width="4" height="40" fill="#c0504b"/>
+  <rect x="18" y="12" width="28" height="15" rx="2" fill="#f6dad5"/>
+  <rect x="21" y="18" width="22" height="3" fill="#861b15"/>
+  <rect x="18" y="37" width="38" height="15" rx="2" fill="#d9eed9"/>
+  <rect x="21" y="45" width="32" height="3" fill="#164d26"/>
+</svg>

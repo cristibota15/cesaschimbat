@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120" role="img" aria-label="Ce s-a schimbat">
+  <title>Ce s-a schimbat</title>
+  <!-- margin change bar, as in consolidated legal texts -->
+  <rect x="22" y="24" width="5" height="72" fill="#7d2321"/>
+  <text x="196" y="74" font-family='Charter, "Iowan Old Style", Georgia, serif' font-size="50" text-anchor="end" textLength="152" lengthAdjust="spacingAndGlyphs" fill="#1c1b19">Ce s-a</text>
+  <!-- inserted text, as in the diff view -->
+  <rect x="208" y="30" width="236" height="60" rx="3" fill="#d9eed9"/>
+  <text x="218" y="74" font-family='Charter, "Iowan Old Style", Georgia, serif' font-size="50" textLength="216" lengthAdjust="spacingAndGlyphs" fill="#164d26">schimbat</text>
+  <rect x="218" y="80" width="216" height="2.5" fill="#164d26"/>
+</svg>

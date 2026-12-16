@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120" role="img" aria-label="Ce s-a schimbat">
+  <title>Ce s-a schimbat</title>
+  <defs>
+    <path id="c3ring" d="M60 60 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0"/>
+  </defs>
+  <circle cx="60" cy="60" r="54" fill="none" stroke="#7d2321" stroke-width="3.5"/>
+  <circle cx="60" cy="60" r="35" fill="none" stroke="#7d2321" stroke-width="1.5"/>
+  <text font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.5" font-weight="600" fill="#7d2321" letter-spacing="1.2">
+    <textPath href="#c3ring" startOffset="0" textLength="268" lengthAdjust="spacing">CE S-A SCHIMBAT · CESASCHIMBAT.RO · LA ZI ·</textPath>
+  </text>
+  <path fill="#7d2321" fill-rule="evenodd" d="M60 34 L86 80 H34 Z M57.5 49 L73 72 H42.5 Z"/>
+  <text x="138" y="66" font-family="Charter, &quot;Iowan Old Style&quot;, Georgia, serif" font-weight="700" font-size="40" fill="#1c1b19">Ce s-a schimbat</text>
+  <text x="140" y="94" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#7d2321">CODUL FISCAL, LA ZI</text>
+</svg>

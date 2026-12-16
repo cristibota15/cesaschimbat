@@ -22,7 +22,12 @@ export function SiteHeader({ session }: { session: Session }) {
     <header className="site-header">
       <div className="site-header-inner">
         <Link href="/" className="wordmark" aria-label={`${SITE_NAME}, pagina principală`}>
-          <span className="wordmark-name">{SITE_NAME}</span>
+          <span className="wordmark-name">
+            {/* The hyphen of "s-a" is drawn as a red revision bar (the logo). It stays a real "-" for copying and screen readers. */}
+            {SITE_NAME.split("-")[0]}
+            <span className="wordmark-dash">-</span>
+            {SITE_NAME.split("-").slice(1).join("-")}
+          </span>
           <span className="wordmark-tag">Codul fiscal la zi, cu sursa la vedere</span>
         </Link>
         <HeaderSearch />

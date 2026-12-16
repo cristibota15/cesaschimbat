@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120">
+  <title>Ce s-a schimbat</title>
+  <g transform="translate(14 20) scale(1.25)">
+    <path d="M19 5 H42 L55 18 V59 H19 Z" fill="#faf8f3" stroke="#1c1b19" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M42 5 V18 H55" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="25" y="23" width="14" height="4" rx="1" fill="#9a958b"/>
+    <rect x="25" y="31" width="24" height="5" rx="1" fill="#861b15"/>
+    <rect x="25" y="40" width="24" height="5" rx="1" fill="#164d26"/>
+    <rect x="25" y="49" width="18" height="4" rx="1" fill="#9a958b"/>
+    <rect x="9" y="29" width="5" height="18" rx="1" fill="#7d2321"/>
+  </g>
+  <text x="108" y="66" font-family="Charter, 'Iowan Old Style', Georgia, serif" font-size="42" font-weight="700" fill="#1c1b19" letter-spacing="-0.5">Ce s-a schimbat</text>
+  <rect x="109" y="80" width="3" height="16" fill="#7d2321"/>
+  <text x="120" y="93" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#5b5750" letter-spacing="0.3">Codul fiscal, Norme, Procedură fiscală · la zi</text>
+</svg>

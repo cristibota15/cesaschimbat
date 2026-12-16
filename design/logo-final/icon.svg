@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Ce s-a schimbat</title>
+  <rect width="64" height="64" rx="12" fill="#7d2321"/>
+  <path d="M40,16.00 A20,20 0 1 0 40,48.00 L40,38.55 A11,13 0 1 1 40,25.45 Z" fill="#faf8f3"/>
+  <rect x="44" y="28.5" width="12" height="7" rx="1" fill="#faf8f3"/>
+</svg>
