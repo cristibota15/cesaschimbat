@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_NAME, SOURCE_PORTAL } from "@/lib/site";
+import { SITE_DOMAIN, SOURCE_PORTAL } from "@/lib/site";
 import { codePath } from "@/lib/urls";
 
 export function SiteFooter() {
@@ -12,7 +12,7 @@ export function SiteFooter() {
           </h2>
           <p>
             Textul autentic al unui act normativ este cel publicat în Monitorul Oficial al României. Formele consolidate nu sunt oficiale și nu pot
-            fi citate în documente oficiale. {SITE_NAME} nu stabilește dacă un act este în vigoare și nu oferă consultanță juridică.
+            fi citate în documente oficiale. {SITE_DOMAIN} nu stabilește dacă un act este în vigoare și nu oferă consultanță juridică.
           </p>
           <p>
             Textele provin din{" "}
@@ -26,7 +26,7 @@ export function SiteFooter() {
           <h2 className="footer-heading">Informații</h2>
           <ul>
             <li>
-              <Link href="/despre">Despre {SITE_NAME}</Link>
+              <Link href="/despre">Despre {SITE_DOMAIN}</Link>
             </li>
             <li>
               <Link href="/surse">Surse și verificare</Link>

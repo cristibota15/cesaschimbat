@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Termeni de utilizare" };
 
@@ -12,7 +12,7 @@ export default function TermsPage() {
       </p>
       <h2>Natura informațiilor</h2>
       <p>
-        {SITE_NAME} afișează texte preluate din surse publice. Textul autentic al unui act normativ este cel publicat în Monitorul Oficial al
+        {SITE_DOMAIN} afișează texte preluate din surse publice. Textul autentic al unui act normativ este cel publicat în Monitorul Oficial al
         României. Informațiile nu constituie consultanță juridică.
       </p>
       <h2>Asistentul</h2>

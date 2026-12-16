@@ -14,11 +14,11 @@ import "@/styles/print.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME}: legislația României, cu sursa și starea verificării`,
+    default: `${SITE_NAME}: Codul fiscal la zi, cu fiecare modificare la vedere`,
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "Texte legislative românești preluate din Portalul Legislativ al Ministerului Justiției. Fiecare text arată ce este, de unde provine și când a fost verificat ultima dată.",
+    "Codul fiscal, Normele de aplicare și Codul de procedură fiscală, la zi după legislatie.just.ro. La fiecare articol modificat vedeți textul vechi, textul nou, data de la care se aplică și actul care l-a schimbat.",
   applicationName: SITE_NAME,
   openGraph: { siteName: SITE_NAME, locale: "ro_RO", type: "website" },
   formatDetection: { telephone: false, email: false, address: false },

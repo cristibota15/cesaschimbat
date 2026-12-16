@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Despre" };
 
 export default function AboutPage() {
   return (
     <div className="page page-narrow prose">
-      <h1>Despre {SITE_NAME}</h1>
-      <p className="lead">Un loc în care textele legislative se citesc împreună cu proveniența lor.</p>
+      <h1>Despre {SITE_DOMAIN}</h1>
+      <p className="lead">Ce s-a schimbat în Codul fiscal, în Norme și în Codul de procedură fiscală: textul la zi, cu fiecare modificare la vedere și cu sursa ei.</p>
       <p>
-        {SITE_NAME} preia actele normative din Portalul Legislativ al Ministerului Justiției și le afișează cu informațiile de care aveți nevoie
+        {SITE_DOMAIN} preia actele normative din Portalul Legislativ al Ministerului Justiției și le afișează cu informațiile de care aveți nevoie
         pentru a le folosi corect: ce formă a textului citiți, de unde provine, când a fost verificat și ce probleme au semnalat verificările
         automate.
       </p>

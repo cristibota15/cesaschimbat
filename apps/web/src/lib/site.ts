@@ -1,4 +1,7 @@
-export const SITE_NAME = "LegeUpdate";
+export const SITE_NAME = "Ce s-a schimbat";
+
+/** The site's name inside a sentence ("cesaschimbat.ro afișează…"), where the phrase itself would read badly. */
+export const SITE_DOMAIN = "cesaschimbat.ro";
 
 /** Public origin used for canonical URLs, Open Graph and the sitemap. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
