@@ -1,0 +1,115 @@
+/* Print: the text and its provenance, nothing else. */
+@media print {
+  :root {
+    --paper: #fff;
+    --paper-raised: #fff;
+    --paper-sunk: #fff;
+    --ink: #000;
+    --ink-2: #222;
+    --ink-3: #444;
+    --rule: #999;
+    --rule-strong: #666;
+    --accent: #000;
+    --link: #000;
+  }
+
+  @page {
+    margin: 18mm 16mm 20mm;
+  }
+
+  body {
+    font-size: 10.5pt;
+    background: #fff;
+    color: #000;
+  }
+
+  .site-header,
+  .site-footer .footer-nav,
+  .skip-link,
+  .act-toc,
+  .art-tools,
+  .act-actions,
+  .doc-pages,
+  .breadcrumbs,
+  .filters,
+  .pagination,
+  .header-search,
+  .toc-search,
+  .no-print,
+  .toast,
+  dialog {
+    display: none !important;
+  }
+
+  .site-footer {
+    margin: 0;
+    border: 0;
+    background: none;
+  }
+
+  .site-footer-inner {
+    display: block;
+    padding: 0;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .act-layout {
+    display: block;
+  }
+
+  .doc {
+    max-width: none;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .para {
+    margin-left: 0;
+  }
+
+  .art {
+    break-inside: auto;
+  }
+
+  .art-head,
+  .division {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  .art:target {
+    background: none;
+    box-shadow: none;
+  }
+
+  .badge {
+    border: 1px solid #000;
+    background: none !important;
+    color: #000 !important;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* Show the source address next to the source link. */
+  .source-link[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  .provenance {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  mark {
+    background: none;
+    font-weight: 700;
+  }
+}

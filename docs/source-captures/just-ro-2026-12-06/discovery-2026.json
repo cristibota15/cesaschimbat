@@ -1,0 +1,254 @@
+{
+  "measuredAt": "2026-12-06T12:25:29.791Z",
+  "endpoint": "https://legislatie.just.ro/apiws/FreeWebService.svc/SOAP",
+  "query": {
+    "SearchAn": 2026
+  },
+  "pageSize": 10,
+  "requests": 20,
+  "stoppedBy": "found",
+  "lastNonEmptyPage": 743,
+  "lowerBoundPages": 743,
+  "estimatedRecords": 7430,
+  "averageBytesPerRecordInProbes": 15959,
+  "pagesForFullScan": 743,
+  "hoursForFullScanAtMinInterval": 0.41,
+  "dataVigoareAscendingAcrossProbedPages": false,
+  "probes": [
+    {
+      "page": 1,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 227619,
+      "ms": 2960,
+      "firstDataVigoare": "2026-01-05",
+      "lastDataVigoare": "2026-01-05",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 2,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 256193,
+      "ms": 1511,
+      "firstDataVigoare": "2026-01-05",
+      "lastDataVigoare": "2026-01-05",
+      "years": {
+        "2026": 9,
+        "2027": 1
+      }
+    },
+    {
+      "page": 4,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 194021,
+      "ms": 2046,
+      "firstDataVigoare": "2026-01-08",
+      "lastDataVigoare": "2026-01-08",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 8,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 232082,
+      "ms": 2142,
+      "firstDataVigoare": "2026-01-12",
+      "lastDataVigoare": "2026-01-09",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 16,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 175589,
+      "ms": 1746,
+      "firstDataVigoare": "2026-01-15",
+      "lastDataVigoare": "2026-01-15",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 32,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 176708,
+      "ms": 1856,
+      "firstDataVigoare": "2026-01-22",
+      "lastDataVigoare": "2026-01-22",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 64,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 214282,
+      "ms": 2046,
+      "firstDataVigoare": "2026-02-06",
+      "lastDataVigoare": "2026-02-09",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 128,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 66904,
+      "ms": 2121,
+      "firstDataVigoare": "2026-03-11",
+      "lastDataVigoare": "2026-03-11",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 256,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 14828,
+      "ms": 2334,
+      "firstDataVigoare": "2026-04-30",
+      "lastDataVigoare": "2026-04-30",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 512,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 346530,
+      "ms": 2110,
+      "firstDataVigoare": "2026-08-21",
+      "lastDataVigoare": "2026-08-24",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 640,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 75699,
+      "ms": 2183,
+      "firstDataVigoare": "2026-10-09",
+      "lastDataVigoare": "2027-01-01",
+      "years": {
+        "2026": 8,
+        "2027": 2
+      }
+    },
+    {
+      "page": 704,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 91469,
+      "ms": 2000,
+      "firstDataVigoare": "2026-11-18",
+      "lastDataVigoare": "2026-11-18",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 736,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 267121,
+      "ms": 1998,
+      "firstDataVigoare": "2026-11-20",
+      "lastDataVigoare": "2026-11-23",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 740,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 61090,
+      "ms": 2200,
+      "firstDataVigoare": "2026-11-23",
+      "lastDataVigoare": "2026-11-23",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 742,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 97090,
+      "ms": 2333,
+      "firstDataVigoare": "2026-11-23",
+      "lastDataVigoare": "2026-11-24",
+      "years": {
+        "2026": 9,
+        "2027": 1
+      }
+    },
+    {
+      "page": 743,
+      "records": 10,
+      "httpStatus": 200,
+      "bytes": 56254,
+      "ms": 2550,
+      "firstDataVigoare": "2026-11-24",
+      "lastDataVigoare": "2026-11-24",
+      "years": {
+        "2026": 10
+      }
+    },
+    {
+      "page": 744,
+      "records": 0,
+      "httpStatus": 200,
+      "bytes": 287,
+      "ms": 2004,
+      "firstDataVigoare": null,
+      "lastDataVigoare": null,
+      "years": {}
+    },
+    {
+      "page": 752,
+      "records": 0,
+      "httpStatus": 200,
+      "bytes": 287,
+      "ms": 1815,
+      "firstDataVigoare": null,
+      "lastDataVigoare": null,
+      "years": {}
+    },
+    {
+      "page": 768,
+      "records": 0,
+      "httpStatus": 200,
+      "bytes": 287,
+      "ms": 2017,
+      "firstDataVigoare": null,
+      "lastDataVigoare": null,
+      "years": {}
+    },
+    {
+      "page": 1024,
+      "records": 0,
+      "httpStatus": 200,
+      "bytes": 287,
+      "ms": 1231,
+      "firstDataVigoare": null,
+      "lastDataVigoare": null,
+      "years": {}
+    }
+  ]
+}

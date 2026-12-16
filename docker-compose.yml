@@ -1,0 +1,119 @@
+name: lege
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lege}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lege_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-lege}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.6-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.59.0
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-dev_master_key_change_me_0123456789}
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+    ports:
+      - "${MEILI_PORT:-7700}:7700"
+    volumes:
+      - meilidata:/meili_data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7700/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/node.Dockerfile
+    command: ["pnpm", "--filter", "@lege/db", "migrate:deploy"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lege}:${POSTGRES_PASSWORD:-lege_dev_password}@postgres:5432/${POSTGRES_DB:-lege}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["app"]
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/node.Dockerfile
+    command: ["node", "apps/api/dist/main.js"]
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lege}:${POSTGRES_PASSWORD:-lege_dev_password}@postgres:5432/${POSTGRES_DB:-lege}
+      REDIS_URL: redis://redis:6379
+      MEILI_URL: http://meilisearch:7700
+    ports:
+      - "${API_PORT:-4000}:4000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    profiles: ["app"]
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/node.Dockerfile
+    command: ["node", "apps/worker/dist/main.js"]
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lege}:${POSTGRES_PASSWORD:-lege_dev_password}@postgres:5432/${POSTGRES_DB:-lege}
+      REDIS_URL: redis://redis:6379
+      MEILI_URL: http://meilisearch:7700
+    stop_grace_period: 60s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    profiles: ["app"]
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      args:
+        API_URL: http://api:4000
+        NEXT_PUBLIC_SITE_URL: ${WEB_URL:-http://localhost:3000}
+    environment:
+      API_URL: http://api:4000
+      NEXT_PUBLIC_SITE_URL: ${WEB_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    profiles: ["app"]
+
+volumes:
+  pgdata:
+  redisdata:
+  meilidata:

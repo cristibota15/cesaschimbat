@@ -1,0 +1,77 @@
+/* Design tokens. Light is the reference theme; dark follows the system preference. */
+:root {
+  color-scheme: light dark;
+
+  --paper: #faf8f3;
+  --paper-raised: #ffffff;
+  --paper-sunk: #f1eee5;
+  --ink: #1c1b19;
+  --ink-2: #46433d;
+  --ink-3: #625e56;
+  --rule: #dcd6c9;
+  --rule-strong: #b3ab9b;
+  --accent: #7d2321;
+  --link: #1b4a85;
+  --link-hover: #0d2d55;
+  --focus: #1b4a85;
+
+  --ok: #22613a;
+  --ok-bg: #e5f0e6;
+  --warn: #874d00;
+  --warn-bg: #faefd9;
+  --bad: #a1221c;
+  --bad-bg: #f8e3df;
+  --neutral: #55524b;
+  --neutral-bg: #ece8de;
+  --info-bg: #e8eef6;
+
+  --mark-bg: #f6e27f;
+  --mark-ink: #1c1b19;
+  --ins-bg: #d9eed9;
+  --ins-ink: #164d26;
+  --del-bg: #f6dad5;
+  --del-ink: #861b15;
+
+  --font-serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, "Noto Serif", "Source Serif Pro", "DejaVu Serif", Georgia, serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --measure: 68ch;
+  --page-max: 78rem;
+  --radius: 3px;
+  --gutter: clamp(1rem, 3vw, 2rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171614;
+    --paper-raised: #1f1d1a;
+    --paper-sunk: #24221e;
+    --ink: #ebe7de;
+    --ink-2: #c9c3b7;
+    --ink-3: #a7a195;
+    --rule: #39362f;
+    --rule-strong: #5a554b;
+    --accent: #e0948c;
+    --link: #93bcf0;
+    --link-hover: #c4dcfa;
+    --focus: #93bcf0;
+
+    --ok: #86c99b;
+    --ok-bg: #1d3124;
+    --warn: #e5b866;
+    --warn-bg: #382b14;
+    --bad: #f2928a;
+    --bad-bg: #3c1e1b;
+    --neutral: #bdb7ab;
+    --neutral-bg: #2b2925;
+    --info-bg: #1c2837;
+
+    --mark-bg: #6e5c10;
+    --mark-ink: #fff8dc;
+    --ins-bg: #1d3a25;
+    --ins-ink: #a9e0b8;
+    --del-bg: #44201c;
+    --del-ink: #f6b1aa;
+  }
+}

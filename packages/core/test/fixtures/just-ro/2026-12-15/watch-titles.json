@@ -1,0 +1,318 @@
+{
+ "_provenance": "Titles of real records returned by legislatie.just.ro Search on 2026-12-15 (watch-seed and watch-sync runs). 'expected' is the title-level relation to the watched acts, reviewed by hand; see PROVENANCE.md.",
+ "records": [
+  {
+   "sourceIdentifier": "306390",
+   "actType": "ORDIN",
+   "actNumber": "15",
+   "actYear": 2026,
+   "title": "ORDIN nr. 15 din 9 ianuarie 2026 privind modificarea și completarea Ordinului președintelui Agenției Naționale de Administrare Fiscală nr. 1.699/2021 pentru aprobarea formularelor de înregistrare fiscală a contribuabililor și a tipurilor de obligații fiscale care formează vectorul fiscal",
+   "expected": {}
+  },
+  {
+   "sourceIdentifier": "306393",
+   "actType": "ORDIN",
+   "actNumber": "30",
+   "actYear": 2026,
+   "title": "ORDIN nr. 30 din 14 ianuarie 2026 pentru aprobarea Normelor metodologice privind mecanismul de acordare și derulare a împrumuturilor acordate unităților/subdiviziunilor administrativ-teritoriale conform art. XXXI din Ordonanța de urgență a Guvernului nr. 89/2025 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal , reglementarea unor măsuri fiscal-bugetare, precum și pentru modificarea și completarea unor acte normative, documentele în baza cărora se acordă împrumutul și cele care stau la baza obținerii avizului Comisiei de autorizare a împrumuturilor locale, precum și modul de reflectare a sumelor respective în bugetele instituțiilor publice locale",
+   "expected": {
+    "codul-fiscal": "MENTIONS"
+   }
+  },
+  {
+   "sourceIdentifier": "306795",
+   "actType": "ORDONANTA",
+   "actNumber": "1",
+   "actYear": 2026,
+   "title": "ORDONANȚĂ nr. 1 din 30 ianuarie 2026 pentru modificarea și completarea Legii nr. 207/2015 privind Codul de procedură fiscală",
+   "expected": {
+    "codul-de-procedura-fiscala": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "306803",
+   "actType": "ORDONANTA",
+   "actNumber": "6",
+   "actYear": 2026,
+   "title": "ORDONANȚĂ nr. 6 din 30 ianuarie 2026 pentru completarea Legii nr. 207/2015 privind Codul de procedură fiscală , precum și unele măsuri fiscal-bugetare",
+   "expected": {
+    "codul-de-procedura-fiscala": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "308948",
+   "actType": "HOTARARE_GUVERN",
+   "actNumber": "184",
+   "actYear": 2026,
+   "title": "HOTĂRÂRE nr. 184 din 26 martie 2026 pentru modificarea și completarea titlului VIII \"Accize și alte taxe speciale\" din Normele metodologice de aplicare a Legii nr. 227/2015 privind Codul fiscal , aprobate prin Hotărârea Guvernului nr. 1/2016",
+   "expected": {
+    "normele-codului-fiscal": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "309938",
+   "actType": "COMUNICAT",
+   "actNumber": null,
+   "actYear": 2026,
+   "title": "COMUNICAT din 30 septembrie 2026 privind aplicarea cotei standard TVA de 19%, în loc de cota redusă TVA de 9%, începând cu data de 01.01.2023, pentru produsele alimentare în stare lichidă, pe bază de cafea, ceai sau cacao și care sunt consumate direct ca băuturi, în baza clasificării acestora fie la codul NC 2202 10 00, fie la codul NC 2202 99, în baza O.G. nr. 16/2022 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal, abrogarea unor acte normative și alte măsuri financiar-fiscale",
+   "expected": {
+    "codul-fiscal": "MENTIONS"
+   }
+  },
+  {
+   "sourceIdentifier": "310040",
+   "actType": "ORDIN",
+   "actNumber": "430",
+   "actYear": 2026,
+   "title": "ORDIN nr. 430 din 15 aprilie 2026 privind împuternicirea persoanelor din cadrul aparatului de inspecție economico-financiară de a constata contravențiile și a aplica sancțiunile prevăzute la art. XXXVI alin. (11) din Ordonanța de urgență a Guvernului nr. 89/2025 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal , reglementarea unor măsuri fiscal-bugetare, precum și pentru modificarea și completarea unor acte normative",
+   "expected": {
+    "codul-fiscal": "MENTIONS"
+   }
+  },
+  {
+   "sourceIdentifier": "310982",
+   "actType": "OTHER",
+   "actNumber": null,
+   "actYear": 2026,
+   "title": "PROCEDURĂ din 14 mai 2026 de punere în aplicare a prevederilor art. 291^6 alin. (8) din Legea nr. 207/2015 privind Codul de procedură fiscală",
+   "expected": {
+    "codul-de-procedura-fiscala": "IMPLEMENTS"
+   }
+  },
+  {
+   "sourceIdentifier": "310983",
+   "actType": "OTHER",
+   "actNumber": null,
+   "actYear": 2026,
+   "title": "PROCEDURĂ din 14 mai 2026 de punere în aplicare a prevederilor art. 291^6 alin. (9) din Legea nr. 207/2015 privind Codul de procedură fiscală",
+   "expected": {
+    "codul-de-procedura-fiscala": "IMPLEMENTS"
+   }
+  },
+  {
+   "sourceIdentifier": "311108",
+   "actType": "LEGE",
+   "actNumber": "88",
+   "actYear": 2026,
+   "title": "LEGE nr. 88 din 29 mai 2026 privind aprobarea Ordonanței de urgență a Guvernului nr. 128/2024 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal și măsuri specifice pentru digitalizare, precum și pentru modificarea și completarea unor acte normative",
+   "expected": {
+    "codul-fiscal": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "311153",
+   "actType": "ORDIN",
+   "actNumber": "590",
+   "actYear": 2026,
+   "title": "ORDIN nr. 590 din 29 mai 2026 pentru stabilirea termenului final al perioadei de implementare a proiectelor din Planul național de redresare și reziliență afectate de revizuirea negativă a contribuției financiare pentru România, gestionate de către Ministerul Dezvoltării, Lucrărilor Publice și Administrației și aprobate pentru continuare conform art. IV din Ordonanța de urgență a Guvernului nr. 78/2024 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal , precum și pentru reglementarea unor măsuri fiscal-bugetare",
+   "expected": {
+    "codul-fiscal": "MENTIONS"
+   }
+  },
+  {
+   "sourceIdentifier": "312130",
+   "actType": "ORDIN",
+   "actNumber": "771",
+   "actYear": 2026,
+   "title": "ORDIN nr. 771 din 7 iulie 2026 pentru modificarea Ordinului ministrului dezvoltării, lucrărilor publice și administrației nr. 590/2026 pentru stabilirea termenului final al perioadei de implementare a proiectelor din Planul național de redresare și reziliență afectate de revizuirea negativă a contribuției financiare pentru România, gestionate de către Ministerul Dezvoltării, Lucrărilor Publice și Administrației și aprobate pentru continuare conform art. IV din Ordonanța de urgență a Guvernului nr. 78/2024 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal , precum și pentru reglementarea unor măsuri fiscal-bugetare",
+   "expected": {
+    "codul-fiscal": "MENTIONS"
+   }
+  },
+  {
+   "sourceIdentifier": "312232",
+   "actType": "LEGE",
+   "actNumber": "136",
+   "actYear": 2026,
+   "title": "LEGE nr. 136 din 13 iulie 2026 privind aprobarea Ordonanței Guvernului nr. 11/2021 pentru modificarea și completarea Legii nr. 207/2015 privind Codul de procedură fiscală și reglementarea unor măsuri fiscale",
+   "expected": {
+    "codul-de-procedura-fiscala": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "312233",
+   "actType": "DECRET",
+   "actNumber": "393",
+   "actYear": 2026,
+   "title": "DECRET nr. 393 din 13 iulie 2026 pentru promulgarea Legii privind aprobarea Ordonanței Guvernului nr. 11/2021 pentru modificarea și completarea Legii nr. 207/2015 privind Codul de procedură fiscală și reglementarea unor măsuri fiscale",
+   "expected": {
+    "codul-de-procedura-fiscala": "MENTIONS"
+   }
+  },
+  {
+   "sourceIdentifier": "312274",
+   "actType": "DECIZIE",
+   "actNumber": "67",
+   "actYear": 2026,
+   "title": "DECIZIA nr. 67 din 4 mai 2026 referitoare la interpretarea dispozițiilor art. 456 alin. (1) lit. h) din Legea nr. 227/2015 privind Codul fiscal , cu modificările și completările ulterioare, astfel cum a fost modificat prin Ordonanța de urgență a Guvernului nr. 168/2022 privind unele măsuri fiscal-bugetare, prorogarea unor termene, precum și pentru modificarea și completarea unor acte normative, cu modificările și completările ulterioare, și până la intrarea în vigoare a Legii nr. 239/2025 privind stabilirea unor măsuri de redresare și eficientizare a resurselor publice și pentru modificarea și completarea unor acte normative, cu modificările și completările ulterioare",
+   "expected": {
+    "codul-fiscal": "INTERPRETS"
+   }
+  },
+  {
+   "sourceIdentifier": "315179",
+   "actType": "ORDIN",
+   "actNumber": "1163",
+   "actYear": 2026,
+   "title": "ORDIN nr. 1.163 din 29 septembrie 2026 pentru aprobarea Procedurii de atragere a răspunderii solidare reglementată de dispozițiile art. 25 și 26 din Legea nr. 207/2015 privind Codul de procedură fiscală",
+   "expected": {
+    "codul-de-procedura-fiscala": "IMPLEMENTS"
+   }
+  },
+  {
+   "sourceIdentifier": "315218",
+   "actType": "LEGE",
+   "actNumber": "202",
+   "actYear": 2026,
+   "title": "LEGE nr. 202 din 15 octombrie 2026 pentru înființarea și funcționarea conturilor de economii și de investiții, precum și pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal",
+   "expected": {
+    "codul-fiscal": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "316714",
+   "actType": "ORDIN",
+   "actNumber": "1636",
+   "actYear": 2026,
+   "title": "ORDIN nr. 1.636 din 25 noiembrie 2026 pentru aprobarea procedurilor de aplicare a art. 92 din Codul de procedură fiscală , precum și pentru aprobarea modelului și conținutului unor formulare",
+   "expected": {
+    "codul-de-procedura-fiscala": "IMPLEMENTS"
+   }
+  },
+  {
+   "sourceIdentifier": "300407",
+   "actType": "HOTARARE_GUVERN",
+   "actNumber": "602",
+   "actYear": 2025,
+   "title": "HOTĂRÂRE nr. 602 din 31 iulie 2025 pentru modificarea și completarea titlului VII \"Taxa pe valoarea adăugată\" din Normele metodologice de aplicare a Legii nr. 227/2015 privind Codul fiscal , aprobate prin Hotărârea Guvernului nr. 1/2016",
+   "expected": {
+    "normele-codului-fiscal": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "306532",
+   "actType": "DECIZIE",
+   "actNumber": "24",
+   "actYear": 2025,
+   "title": "DECIZIA nr. 24 din 24 noiembrie 2025 referitoare la interpretarea și aplicarea unitară a dispozițiilor Ordonanței de urgență a Guvernului nr. 66/2011 privind prevenirea, constatarea și sancționarea neregulilor apărute în obținerea și utilizarea fondurilor europene și/sau a fondurilor publice naționale aferente acestora, cu modificările și completările ulterioare, precum și ale art. 182 din Legea nr. 207/2015 privind Codul de procedură fiscală , cu modificările și completările ulterioare",
+   "expected": {
+    "codul-de-procedura-fiscala": "INTERPRETS"
+   }
+  },
+  {
+   "sourceIdentifier": "288109",
+   "actType": "LEGE",
+   "actNumber": "244",
+   "actYear": 2024,
+   "title": "LEGE nr. 244 din 5 septembrie 2024 pentru modificarea alin. (1) al art. 100 din Legea nr. 227/2015 privind Codul fiscal și stabilirea unor măsuri fiscale",
+   "expected": {
+    "codul-fiscal": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "294852",
+   "actType": "DECIZIE",
+   "actNumber": "24",
+   "actYear": 2024,
+   "title": "DECIZIA nr. 24 din 9 decembrie 2024 cu privire la interpretarea și aplicarea dispozițiilor art. 460 alin. (5) lit. b) și d) și alin. (6) din Legea nr. 227/2015 privind Codul fiscal , cu modificările și completările ulterioare, și ale pct. 38 din titlul IX \"Impozite și taxe locale\" capitolul II \"Impozitul pe clădiri și taxa pe clădiri\" secțiunea a 4-a \"Calculul impozitului pe clădirile nerezidențiale\" din Normele metodologice de aplicare a Legii nr. 227/2015 privind Codul fiscal , aprobate prin Hotărârea Guvernului nr. 1/2016",
+   "expected": {
+    "codul-fiscal": "INTERPRETS",
+    "normele-codului-fiscal": "INTERPRETS"
+   }
+  },
+  {
+   "sourceIdentifier": "304122",
+   "actType": "DECIZIE_CCR",
+   "actNumber": "601",
+   "actYear": 2024,
+   "title": "DECIZIA nr. 601 din 5 noiembrie 2024 referitoare la excepția de neconstituționalitate a Ordonanței de urgență a Guvernului nr. 50/2015 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal și a Legii nr. 207/2015 privind Codul de procedură fiscală , în ansamblul său, astfel cum a fost aprobată prin Legea nr. 358/2015 privind aprobarea Ordonanței de urgență a Guvernului nr. 50/2015 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal și a Legii nr. 207/2015 privind Codul de procedură fiscală , precum și a Legii nr. 358/2015 , în ansamblul său",
+   "expected": {
+    "codul-de-procedura-fiscala": "INTERPRETS",
+    "codul-fiscal": "INTERPRETS"
+   }
+  },
+  {
+   "sourceIdentifier": "254359",
+   "actType": "LEGE",
+   "actNumber": "112",
+   "actYear": 2022,
+   "title": "LEGE nr. 112 din 21 aprilie 2022 privind aprobarea Ordonanței Guvernului nr. 4/2022 pentru modificarea și completarea Legii nr. 227/2015 privind Codul fiscal , precum și pentru prorogarea unui termen",
+   "expected": {
+    "codul-fiscal": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "257769",
+   "actType": "LEGE",
+   "actNumber": "252",
+   "actYear": 2022,
+   "title": "LEGE nr. 252 din 20 iulie 2022 pentru modificarea Legii nr. 227/2015 privind Codul fiscal și pentru completarea art. 47 din Legea nr. 207/2015 privind Codul de procedură fiscală",
+   "expected": {
+    "codul-de-procedura-fiscala": "AMENDS",
+    "codul-fiscal": "AMENDS"
+   }
+  },
+  {
+   "sourceIdentifier": "261291",
+   "actType": "DECIZIE",
+   "actNumber": "56",
+   "actYear": 2022,
+   "title": "DECIZIA nr. 56 din 3 octombrie 2022 privind aplicarea prevederilor art. 266^1 , art. 266^3 din Legea nr. 207/2015 privind Codul de procedură fiscală , cu modificările și completările ulterioare, introduse prin Ordonanța Guvernului nr. 30/2017 pentru modificarea și completarea Legii nr. 207/2015 privind Codul de procedură fiscală , aprobată cu modificări și completări prin Legea nr. 150/2018",
+   "expected": {
+    "codul-de-procedura-fiscala": "INTERPRETS"
+   }
+  },
+  {
+   "sourceIdentifier": "246368",
+   "actType": "DECIZIE",
+   "actNumber": "2073",
+   "actYear": 2021,
+   "title": "DECIZIA nr. 2.073 din 31 martie 2021 referitoare la anularea în parte Hotărârea Guvernului nr. 1/2016 pentru aprobarea Normelor metodologice de aplicare a Legii nr. 227/2015 privind Codul fiscal cu privire la pct. 94 alin. (1) lit. c) din Normele metodologice de aplicare a Legii nr. 227/2015 privind Codul fiscal",
+   "expected": {
+    "normele-codului-fiscal": "REPEALS"
+   }
+  },
+  {
+   "sourceIdentifier": "174823",
+   "actType": "NORMA",
+   "actNumber": null,
+   "actYear": 2016,
+   "title": "NORME METODOLOGICE din 6 ianuarie 2016 de aplicare a Legii nr. 227/2015 privind Codul fiscal",
+   "expected": {}
+  },
+  {
+   "sourceIdentifier": "170007",
+   "actType": "COD",
+   "actNumber": null,
+   "actYear": 2015,
+   "title": "CODUL DE PROCEDURĂ FISCALĂ din 20 iulie 2015 ( Legea nr. 207 din 20 iulie 2015 )",
+   "expected": {}
+  },
+  {
+   "sourceIdentifier": "171281",
+   "actType": "DECRET",
+   "actNumber": "718",
+   "actYear": 2015,
+   "title": "DECRET nr. 718 din 7 septembrie 2015 pentru promulgarea Legii privind Codul fiscal",
+   "expected": {
+    "codul-fiscal": "MENTIONS"
+   }
+  },
+  {
+   "sourceIdentifier": "171282",
+   "actType": "COD",
+   "actNumber": null,
+   "actYear": 2015,
+   "title": "CODUL FISCAL din 8 septembrie 2015 ( Legea nr. 227/2015 )",
+   "expected": {}
+  },
+  {
+   "sourceIdentifier": "113717",
+   "actType": "LEGE",
+   "actNumber": "367",
+   "actYear": 2009,
+   "title": "LEGE nr. 367 din 20 noiembrie 2009 pentru modificarea Legii nr. 571/2003 privind Codul fiscal",
+   "expected": {}
+  }
+ ]
+}

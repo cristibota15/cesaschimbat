@@ -1,0 +1,39 @@
+{
+  "name": "@lege/worker",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src test",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "source:probe": "tsx src/cli.ts probe",
+    "import:fixture": "tsx src/cli.ts import-fixture",
+    "import:search": "tsx src/cli.ts import-search",
+    "reprocess": "tsx src/cli.ts reprocess",
+    "search:reindex": "tsx src/cli.ts search-reindex",
+    "relations:rebuild": "tsx src/cli.ts relations-rebuild"
+  },
+  "dependencies": {
+    "@lege/core": "workspace:*",
+    "@lege/db": "workspace:*",
+    "bullmq": "^6.7.12",
+    "ioredis": "^6.1.1",
+    "meilisearch": "0.63.0",
+    "nodemailer": "10.6.3",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

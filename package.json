@@ -1,0 +1,39 @@
+{
+  "name": "lege-update",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration --concurrency=1",
+    "db:generate": "pnpm --filter @lege/db generate",
+    "db:migrate": "pnpm --filter @lege/db migrate:deploy",
+    "db:migrate:dev": "pnpm --filter @lege/db migrate:dev",
+    "db:seed": "pnpm --filter @lege/db seed",
+    "infra:up": "docker compose up -d postgres redis meilisearch",
+    "infra:down": "docker compose down",
+    "source:probe": "pnpm --filter @lege/worker source:probe",
+    "import:fixture": "pnpm --filter @lege/worker import:fixture",
+    "import:search": "pnpm --filter @lege/worker import:search",
+    "reprocess": "pnpm --filter @lege/worker reprocess",
+    "search:reindex": "pnpm --filter @lege/worker search:reindex",
+    "relations:rebuild": "pnpm --filter @lege/worker relations:rebuild",
+    "watch:seed": "pnpm --filter @lege/worker exec tsx src/cli.ts watch-seed",
+    "watch:sync": "pnpm --filter @lege/worker exec tsx src/cli.ts watch-sync",
+    "watch:classify": "pnpm --filter @lege/worker exec tsx src/cli.ts watch-classify",
+    "mo:latest": "pnpm --filter @lege/worker exec tsx src/cli.ts mo-latest",
+    "notify:email": "pnpm --filter @lege/worker exec tsx src/cli.ts notify-email"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "turbo": "2.11.14",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

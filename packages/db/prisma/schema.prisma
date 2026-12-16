@@ -1,0 +1,988 @@
+// Legislative data model.
+//
+// Invariants (see DATA_INTEGRITY.md):
+// - Raw source payloads (RawSourceDocument) are append-only and never rewritten.
+// - LegalActVersion rows are never updated in their content columns; a change
+//   produces a new version. Manual corrections are new versions too.
+// - Act number + year is NOT a unique key. Identity is (source, sourceIdentifier).
+// - Three distinct time axes: publication (publicationDate), legal effect
+//   (entryIntoForceDate / validFrom / validTo / repealDate) and system time
+//   (firstDiscoveredAt / fetchedAt / lastVerifiedAt).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum ActType {
+  CONSTITUTIE
+  COD
+  LEGE
+  LEGE_CONSTITUTIONALA
+  ORDONANTA_URGENTA
+  ORDONANTA
+  HOTARARE_GUVERN
+  HOTARARE
+  DECRET
+  DECRET_LEGE
+  ORDIN
+  DECIZIE
+  DECIZIE_CCR
+  REGULAMENT
+  NORMA
+  INSTRUCTIUNI
+  METODOLOGIE
+  RECTIFICARE
+  ANEXA
+  COMUNICAT
+  OTHER
+}
+
+enum LegislativeStatus {
+  UNKNOWN
+  IN_FORCE
+  NOT_YET_IN_FORCE
+  PARTIALLY_AMENDED
+  SUSPENDED
+  REPEALED
+  EXPIRED
+}
+
+enum ValidationStatus {
+  PENDING
+  VERIFIED
+  REQUIRES_REVIEW
+  CONFLICTING_SOURCES
+  POTENTIALLY_OUTDATED
+  FAILED_VALIDATION
+}
+
+// What a stored text represents. legislatie.just.ro's SOAP API returns texts as
+// published in Monitorul Oficial (ORIGINAL or REPUBLICATION), not consolidated
+// forms (verified 2026-12-06, see DATA_SOURCES.md). SOURCE_CURRENT_TEXT is for
+// sources that do not say which form they return.
+enum VersionKind {
+  ORIGINAL
+  CONSOLIDATED
+  SOURCE_CURRENT_TEXT
+  REPUBLICATION
+  CORRECTION
+  MANUAL_CORRECTION
+}
+
+enum RawDocumentKind {
+  SEARCH_RESPONSE
+  ACT_RECORD
+  DOCUMENT_PAGE
+}
+
+enum ParseStatus {
+  PENDING
+  PARSED
+  FAILED
+}
+
+enum AmendmentKind {
+  AMENDMENT
+  SUPPLEMENT
+  REPEAL
+  PARTIAL_REPEAL
+  SUSPENSION
+  CORRECTION
+  REPUBLICATION
+  CONSTITUTIONAL_COURT_DECISION
+  APPROVAL
+  REJECTION
+}
+
+enum RelationshipKind {
+  REFERENCES
+  AMENDS
+  REPEALS
+  APPROVES
+  IMPLEMENTS
+  TRANSPOSES
+  REPUBLISHES
+  CORRECTS
+}
+
+enum DetectionMethod {
+  SOURCE_METADATA
+  TEXT_PARSER
+  MANUAL
+}
+
+enum ImportJobKind {
+  BULK
+  INCREMENTAL
+  TARGETED
+  RECONCILIATION
+  MANUAL
+  // Rebuild derived data from stored raw documents; never contacts a source.
+  REPROCESS
+}
+
+enum ImportJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  PARTIAL
+  FAILED
+  CANCELLED
+}
+
+enum LogLevel {
+  DEBUG
+  INFO
+  WARN
+  ERROR
+}
+
+enum Severity {
+  INFO
+  WARNING
+  ERROR
+}
+
+enum SourceAvailability {
+  UNKNOWN
+  AVAILABLE
+  DEGRADED
+  ACCESS_DENIED
+  UNAVAILABLE
+}
+
+enum ReviewTaskKind {
+  CONTENT_CHANGED
+  VALIDATION_FAILED
+  CONFLICTING_SOURCES
+  AMBIGUOUS_AMENDMENT
+  PARSE_FAILURE
+  METADATA_CHANGED
+  // Re-deriving a stored text disagrees with an immutable column (text hash, kind, slug).
+  DERIVATION_MISMATCH
+}
+
+// How an act relates to a watched act (core/src/watch). Read from titles and
+// texts by a parser: hints with confidence < 1, never applied to any text.
+enum WatchMatchKind {
+  AMENDS
+  REPEALS
+  IMPLEMENTS
+  // Constitutional Court or High Court decision on the watched act's provisions.
+  INTERPRETS
+  CORRECTS
+  REPUBLISHES
+  // Named in the title without a recognised verb (promulgation decrees, guides).
+  MENTIONS
+}
+
+enum ReviewTaskStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  DISMISSED
+}
+
+enum UserRole {
+  USER
+  EDITOR
+  ADMIN
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+// ---------------------------------------------------------------------------
+// Sources and raw data
+// ---------------------------------------------------------------------------
+
+model LegislativeSource {
+  id                    String             @id @default(uuid()) @db.Uuid
+  code                  String             @unique
+  name                  String
+  baseUrl               String
+  // True only for the official publisher of the text. Data from
+  // non-authoritative sources (fixtures, third-party captures) never becomes VERIFIED.
+  authoritative         Boolean            @default(false)
+  // Human-written note on reuse conditions. Ingestion at scale requires
+  // reuseTermsConfirmedAt to be set by an operator.
+  reuseTermsNote        String?
+  reuseTermsConfirmedAt DateTime?
+  enabled               Boolean            @default(true)
+  availability          SourceAvailability @default(UNKNOWN)
+  availabilityDetail    String?
+  availabilityCheckedAt DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  rawDocuments      RawSourceDocument[]
+  legalActs         LegalAct[]
+  consolidatedTexts ConsolidatedText[]
+  importJobs        ImportJob[]
+  checkpoints       SyncCheckpoint[]
+}
+
+// Exact bytes received from a source (decoded as UTF-8 text). Append-only.
+// A payload with the same hash for the same key is stored once; every fetch
+// that saw it is still recorded through SyncLog.
+model RawSourceDocument {
+  id                 String          @id @default(uuid()) @db.Uuid
+  sourceId           String          @db.Uuid
+  kind               RawDocumentKind
+  // Source-side key of the thing fetched: e.g. "search:<fingerprint>" or
+  // "act:197400" for the record with LinkHtml .../DetaliiDocument/197400.
+  sourceKey          String
+  parentId           String?         @db.Uuid
+  requestFingerprint String?
+  requestSummary     Json?
+  httpStatus         Int?
+  contentType        String?
+  body               String
+  contentHash        String          @db.Char(64)
+  byteLength         Int
+  parseStatus        ParseStatus     @default(PENDING)
+  parseError         String?
+  fetchedAt          DateTime
+  importJobId        String?         @db.Uuid
+  createdAt          DateTime        @default(now())
+
+  source            LegislativeSource        @relation(fields: [sourceId], references: [id])
+  parent            RawSourceDocument?       @relation("RawParent", fields: [parentId], references: [id])
+  children          RawSourceDocument[]      @relation("RawParent")
+  importJob         ImportJob?               @relation(fields: [importJobId], references: [id])
+  versions          LegalActVersion[]
+  validationErrors  ValidationError[]
+  moNotices         MonitorulOficialNotice[]
+  consolidatedTexts ConsolidatedText[]
+
+  @@unique([sourceId, sourceKey, contentHash])
+  @@index([sourceId, kind, fetchedAt])
+  @@index([parseStatus])
+}
+
+// ---------------------------------------------------------------------------
+// Legislation
+// ---------------------------------------------------------------------------
+
+model OfficialPublication {
+  id              String   @id @default(uuid()) @db.Uuid
+  // e.g. "Monitorul Oficial"
+  name            String
+  // e.g. "I"; null when the source does not say.
+  part            String?
+  number          String
+  publicationDate DateTime @db.Date
+  createdAt       DateTime @default(now())
+
+  legalActs LegalAct[]
+  versions  LegalActVersion[]
+
+  @@unique([name, number, publicationDate])
+  @@index([publicationDate])
+}
+
+model LegalAct {
+  id               String    @id @default(uuid()) @db.Uuid
+  sourceId         String    @db.Uuid
+  // Identifier of the act in its source (legislatie.just.ro DetaliiDocument id).
+  sourceIdentifier String
+  sourceUrl        String
+  actType          ActType
+  // Act type exactly as the source spelled it.
+  rawActType       String
+  actNumber        String?
+  actYear          Int?
+  // Date the act was adopted/signed ("din 1 februarie 2018").
+  actDate          DateTime? @db.Date
+  title            String
+  issuingAuthority String?
+  slug             String    @unique
+  // Common name ("Codul muncii") when known; curated, never inferred by AI.
+  commonName       String?
+
+  publicationId            String?   @db.Uuid
+  publicationDate          DateTime? @db.Date
+  entryIntoForceDate       DateTime? @db.Date
+  // Where entryIntoForceDate came from, e.g. "source:DataVigoare".
+  entryIntoForceDateSource String?
+  repealDate               DateTime? @db.Date
+
+  status           LegislativeStatus @default(UNKNOWN)
+  validationStatus ValidationStatus  @default(PENDING)
+  // Public indexing (sitemaps, robots) is allowed only when this is true.
+  isIndexable      Boolean           @default(false)
+
+  currentVersionId String? @unique @db.Uuid
+
+  firstDiscoveredAt DateTime  @default(now())
+  lastFetchedAt     DateTime?
+  // Last time the source returned content identical to the current version.
+  lastVerifiedAt    DateTime?
+  // Set to updatedAt when the act's search documents were written; the
+  // search sync reindexes acts where this is null or older than updatedAt.
+  searchIndexedAt   DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  source                  LegislativeSource         @relation(fields: [sourceId], references: [id])
+  publication             OfficialPublication?      @relation(fields: [publicationId], references: [id])
+  currentVersion          LegalActVersion?          @relation("CurrentVersion", fields: [currentVersionId], references: [id])
+  versions                LegalActVersion[]         @relation("ActVersions")
+  articles                Article[]
+  consolidatedTexts       ConsolidatedText[]
+  consolidatedChangesMade ConsolidatedChange[]      @relation("ChangeByAct")
+  amendmentsReceived      LegislativeAmendment[]    @relation("AmendedAct")
+  amendmentsMade          LegislativeAmendment[]    @relation("AmendingAct")
+  relationshipsFrom       LegislativeRelationship[] @relation("RelFrom")
+  relationshipsTo         LegislativeRelationship[] @relation("RelTo")
+  validationErrors        ValidationError[]
+  reviewTasks             ReviewTask[]
+  bookmarks               UserBookmark[]
+  alerts                  UserLegislativeAlert[]
+  watchMatches            WatchMatch[]
+  moNotices               MonitorulOficialNotice[]
+
+  @@unique([sourceId, sourceIdentifier])
+  @@index([actType, actNumber, actYear])
+  @@index([status, validationStatus])
+  @@index([publicationDate])
+  @@index([updatedAt])
+  @@index([searchIndexedAt])
+}
+
+model LegalActVersion {
+  id                  String      @id @default(uuid()) @db.Uuid
+  legalActId          String      @db.Uuid
+  // 1, 2, 3 ... in order of discovery by this system.
+  sequence            Int
+  kind                VersionKind
+  // Text as received (after XML decoding only).
+  originalContent     String
+  // Whitespace/diacritics-normalized text used for display and diffing.
+  normalizedContent   String
+  // SHA-256 of normalizedContent. Change detection compares this.
+  contentHash         String      @db.Char(64)
+  // SHA-256 of originalContent.
+  originalContentHash String      @db.Char(64)
+  // Title as the source gave it with this text (titles can change on republication).
+  title               String
+
+  // Legal effect window, only when stated by an authoritative source.
+  validFrom           DateTime? @db.Date
+  validTo             DateTime? @db.Date
+  // For consolidated texts: date up to which amendments are incorporated.
+  consolidatedAsOf    DateTime? @db.Date
+  // Raw date value from the source ("DataVigoare"), kept verbatim.
+  sourceEffectiveDate String?
+  publicationId       String?   @db.Uuid
+
+  validationStatus    ValidationStatus @default(PENDING)
+  rawSourceDocumentId String?          @db.Uuid
+  // Set when a newer version was discovered. System time, not legal time.
+  supersededAt        DateTime?
+  fetchedAt           DateTime
+  // For MANUAL_CORRECTION: who made it and why. Never replaces a source version.
+  createdByUserId     String?          @db.Uuid
+  // Who made it while there are no user accounts (admin token + reviewer name).
+  createdByLabel      String?
+  correctionReason    String?
+  // MANUAL_CORRECTION: the version it corrects, and the exact edits applied to
+  // that version's originalContent ([{ find, replace }]).
+  basedOnVersionId    String?          @db.Uuid
+  correctionEdits     Json?
+  createdAt           DateTime         @default(now())
+
+  legalAct            LegalAct             @relation("ActVersions", fields: [legalActId], references: [id])
+  currentOf           LegalAct?            @relation("CurrentVersion")
+  publication         OfficialPublication? @relation(fields: [publicationId], references: [id])
+  // Derivation (articles, metadata, issues) currently shown for this text.
+  currentDerivationId String?              @unique @db.Uuid
+
+  rawSource         RawSourceDocument?     @relation(fields: [rawSourceDocumentId], references: [id])
+  createdBy         User?                  @relation(fields: [createdByUserId], references: [id])
+  basedOn           LegalActVersion?       @relation("Corrections", fields: [basedOnVersionId], references: [id])
+  corrections       LegalActVersion[]      @relation("Corrections")
+  currentDerivation Derivation?            @relation("CurrentDerivation", fields: [currentDerivationId], references: [id])
+  derivations       Derivation[]           @relation("VersionDerivations")
+  articleVersions   ArticleVersion[]
+  validationErrors  ValidationError[]
+  amendments        LegislativeAmendment[]
+
+  @@unique([legalActId, sequence])
+  @@unique([legalActId, contentHash, kind])
+  @@index([legalActId, validFrom])
+}
+
+// Stable identity of an article across versions of an act.
+model Article {
+  id         String   @id @default(uuid()) @db.Uuid
+  legalActId String   @db.Uuid
+  // Normalized label: "1", "17", "17^1", "UNIC".
+  articleKey String
+  // Position in the most recent version that contains it.
+  ordinal    Int
+  createdAt  DateTime @default(now())
+
+  legalAct LegalAct         @relation(fields: [legalActId], references: [id])
+  versions ArticleVersion[]
+
+  @@unique([legalActId, articleKey])
+}
+
+// One parser output for one version text. The text itself (LegalActVersion) never
+// changes; what the parser reads from it (articles, metadata, issues) is rebuilt by
+// the reprocess job when the parser improves. Older derivations are kept.
+model Derivation {
+  id                   String    @id @default(uuid()) @db.Uuid
+  legalActVersionId    String    @db.Uuid
+  // DERIVATION_VERSION of the code that produced it. 1 = data from before derivations existed.
+  parserVersion        Int
+  // Highest parser version that reproduced exactly this output (>= parserVersion).
+  checkedParserVersion Int
+  // SHA-256 of the derived output (core/src/derive). All zeros for parserVersion 1.
+  outputHash           String    @db.Char(64)
+  // "ingest" | "reprocess" | "migration"
+  origin               String
+  importJobId          String?   @db.Uuid
+  // Differences from the derivation this one replaced (article keys, status, metadata).
+  changes              Json?
+  createdAt            DateTime  @default(now())
+  supersededAt         DateTime?
+
+  legalActVersion  LegalActVersion   @relation("VersionDerivations", fields: [legalActVersionId], references: [id])
+  currentOf        LegalActVersion?  @relation("CurrentDerivation")
+  importJob        ImportJob?        @relation(fields: [importJobId], references: [id])
+  articleVersions  ArticleVersion[]
+  validationErrors ValidationError[]
+
+  @@index([legalActVersionId, createdAt])
+  @@index([checkedParserVersion])
+}
+
+model ArticleVersion {
+  id                String   @id @default(uuid()) @db.Uuid
+  articleId         String   @db.Uuid
+  legalActVersionId String   @db.Uuid
+  derivationId      String   @db.Uuid
+  // Heading as written in the text, e.g. "Articolul 17" or "ARTICOL UNIC".
+  heading           String
+  content           String
+  contentHash       String   @db.Char(64)
+  // [{ "label": "(1)", "text": "..." }]; empty when no paragraphs detected.
+  paragraphs        Json
+  position          Int
+  createdAt         DateTime @default(now())
+
+  article         Article         @relation(fields: [articleId], references: [id])
+  legalActVersion LegalActVersion @relation(fields: [legalActVersionId], references: [id])
+  derivation      Derivation      @relation(fields: [derivationId], references: [id])
+
+  @@unique([articleId, derivationId])
+  @@index([derivationId, position])
+  @@index([legalActVersionId])
+  @@index([contentHash])
+}
+
+model LegislativeAmendment {
+  id                   String          @id @default(uuid()) @db.Uuid
+  amendedActId         String          @db.Uuid
+  amendingActId        String?         @db.Uuid
+  // Citation text when the amending act is not (yet) in the database.
+  amendingActReference String?
+  resultingVersionId   String?         @db.Uuid
+  kind                 AmendmentKind
+  // Affected provision, e.g. "art. 17 alin. (1)"; null for whole-act effects.
+  affectedProvision    String?
+  effectiveDate        DateTime?       @db.Date
+  detectedBy           DetectionMethod
+  // Only true after human review or an authoritative source statement.
+  verified             Boolean         @default(false)
+  createdAt            DateTime        @default(now())
+
+  amendedAct       LegalAct         @relation("AmendedAct", fields: [amendedActId], references: [id])
+  amendingAct      LegalAct?        @relation("AmendingAct", fields: [amendingActId], references: [id])
+  resultingVersion LegalActVersion? @relation(fields: [resultingVersionId], references: [id])
+
+  @@index([amendedActId, effectiveDate])
+  @@index([amendingActId])
+}
+
+model LegislativeRelationship {
+  id            String           @id @default(uuid()) @db.Uuid
+  fromActId     String           @db.Uuid
+  toActId       String?          @db.Uuid
+  // Reference as written, e.g. "Legea nr. 53/2003". Kept even when resolved.
+  referenceText String
+  kind          RelationshipKind
+  detectedBy    DetectionMethod
+  // 0..1. Parser-detected links below 1 are hints, not facts.
+  confidence    Float            @default(1)
+  createdAt     DateTime         @default(now())
+
+  fromAct LegalAct  @relation("RelFrom", fields: [fromActId], references: [id])
+  toAct   LegalAct? @relation("RelTo", fields: [toActId], references: [id])
+
+  @@unique([fromActId, kind, referenceText])
+  @@index([toActId])
+}
+
+// ---------------------------------------------------------------------------
+// Watched acts (core/src/watch): the curated acts we follow closely, defined in
+// code by key ("codul-fiscal"). These rows are derived and can be rebuilt.
+// ---------------------------------------------------------------------------
+
+// An act found to change, implement or interpret a watched act.
+model WatchMatch {
+  id          String          @id @default(uuid()) @db.Uuid
+  // Key of the watched act in core/src/watch/scope.ts, e.g. "codul-fiscal".
+  watchKey    String
+  legalActId  String          @db.Uuid
+  kind        WatchMatchKind
+  // 0..1; parser output, never 1 unless a person confirmed it.
+  confidence  Float
+  // Where it was read: "title" or "text".
+  foundIn     String
+  // The matched passage, as written.
+  evidence    String
+  detectedBy  DetectionMethod
+  // WATCH_RULES_VERSION that produced the row.
+  ruleVersion Int
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  legalAct LegalAct @relation(fields: [legalActId], references: [id])
+
+  @@unique([watchKey, legalActId])
+  @@index([watchKey, kind, createdAt])
+  @@index([legalActId])
+}
+
+// One act listed on the monitoruloficial.ro home page ("Cele mai recente acte
+// publicate în Monitorul Oficial, Partea I"). Metadata only: the gazette's text
+// is not fetched. Linked to a LegalAct when legislatie.just.ro delivers its text.
+model MonitorulOficialNotice {
+  id                  String          @id @default(uuid()) @db.Uuid
+  // "1024", or "963 bis" for Partea I bis.
+  issueNumber         String
+  issueDate           DateTime        @db.Date
+  // "I" or "I bis".
+  part                String
+  issuer              String
+  title               String
+  // As listed, without "Nr.": "1294". Null when the act has no number.
+  actNumber           String?
+  actDate             DateTime?       @db.Date
+  // Link as published on the home page. Never fetched (needs a browser session).
+  issueUrl            String
+  // SHA-256 of issue number, issue date, issuer, title and act number: identity of a listing.
+  identityHash        String          @unique @db.Char(64)
+  // Watched acts the title refers to, with the relation read from the title.
+  watchKeys           String[]
+  watchKind           WatchMatchKind?
+  rawSourceDocumentId String          @db.Uuid
+  legalActId          String?         @db.Uuid
+  linkedAt            DateTime?
+  firstSeenAt         DateTime
+  lastSeenAt          DateTime
+
+  legalAct  LegalAct?         @relation(fields: [legalActId], references: [id])
+  rawSource RawSourceDocument @relation(fields: [rawSourceDocumentId], references: [id])
+
+  @@index([issueDate])
+  @@index([legalActId])
+}
+
+// ---------------------------------------------------------------------------
+// Ingestion bookkeeping
+// ---------------------------------------------------------------------------
+
+model ImportJob {
+  id                 String          @id @default(uuid()) @db.Uuid
+  sourceId           String          @db.Uuid
+  kind               ImportJobKind
+  status             ImportJobStatus @default(QUEUED)
+  params             Json
+  triggeredBy        String
+  queueJobId         String?
+  attempts           Int             @default(0)
+  pagesFetched       Int             @default(0)
+  recordsSeen        Int             @default(0)
+  actsCreated        Int             @default(0)
+  versionsCreated    Int             @default(0)
+  unchanged          Int             @default(0)
+  recordsFailed      Int             @default(0)
+  derivationsCreated Int             @default(0)
+  errorCode          String?
+  errorMessage       String?
+  startedAt          DateTime?
+  finishedAt         DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  source       LegislativeSource   @relation(fields: [sourceId], references: [id])
+  logs         SyncLog[]
+  rawDocuments RawSourceDocument[]
+  derivations  Derivation[]
+
+  @@index([status, createdAt])
+  @@index([sourceId, createdAt])
+}
+
+model SyncCheckpoint {
+  id        String   @id @default(uuid()) @db.Uuid
+  sourceId  String   @db.Uuid
+  // Identifies the scan, e.g. "search:<fingerprint>".
+  key       String
+  cursor    Json
+  completed Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  source LegislativeSource @relation(fields: [sourceId], references: [id])
+
+  @@unique([sourceId, key])
+}
+
+model SyncLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  importJobId String?  @db.Uuid
+  level       LogLevel
+  event       String
+  message     String
+  data        Json?
+  createdAt   DateTime @default(now())
+
+  importJob ImportJob? @relation(fields: [importJobId], references: [id])
+
+  @@index([importJobId, createdAt])
+  @@index([level, createdAt])
+}
+
+model ValidationError {
+  id                  String    @id @default(uuid()) @db.Uuid
+  legalActId          String?   @db.Uuid
+  legalActVersionId   String?   @db.Uuid
+  rawSourceDocumentId String?   @db.Uuid
+  // Set for issues found by a derivation; replaced issues are resolved, not deleted.
+  derivationId        String?   @db.Uuid
+  ruleCode            String
+  severity            Severity
+  message             String
+  details             Json?
+  resolvedAt          DateTime?
+  createdAt           DateTime  @default(now())
+
+  legalAct        LegalAct?          @relation(fields: [legalActId], references: [id])
+  legalActVersion LegalActVersion?   @relation(fields: [legalActVersionId], references: [id])
+  rawSource       RawSourceDocument? @relation(fields: [rawSourceDocumentId], references: [id])
+  derivation      Derivation?        @relation(fields: [derivationId], references: [id])
+
+  @@index([ruleCode, severity])
+  @@index([derivationId])
+  @@index([legalActId])
+  @@index([resolvedAt])
+}
+
+model ReviewTask {
+  id              String           @id @default(uuid()) @db.Uuid
+  kind            ReviewTaskKind
+  status          ReviewTaskStatus @default(OPEN)
+  legalActId      String?          @db.Uuid
+  // Free-form evidence: version ids, diff summary, rule codes.
+  payload         Json
+  assignedToId    String?          @db.Uuid
+  resolvedById    String?          @db.Uuid
+  // Who closed it while there are no user accounts (admin token + reviewer name).
+  resolvedByLabel String?
+  resolution      String?
+  resolvedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  legalAct   LegalAct? @relation(fields: [legalActId], references: [id])
+  assignedTo User?     @relation("ReviewAssignee", fields: [assignedToId], references: [id])
+  resolvedBy User?     @relation("ReviewResolver", fields: [resolvedById], references: [id])
+
+  @@index([status, kind, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Users (fleshed out in Phase 4; present now so legislative tables can link)
+// ---------------------------------------------------------------------------
+
+model User {
+  id                 String    @id @default(uuid()) @db.Uuid
+  email              String    @unique
+  emailVerified      DateTime?
+  name               String?
+  role               UserRole  @default(USER)
+  // Email a summary of new notifications (followed acts). In-app notifications are always kept.
+  emailNotifications Boolean   @default(true)
+  // Opaque value for the unsubscribe link in notification emails; works without signing in.
+  unsubscribeToken   String    @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // Soft-delete marker for GDPR deletion workflow; PII is scrubbed on delete.
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  subscriptions   UserSubscription[]
+  bookmarks       UserBookmark[]
+  alerts          UserLegislativeAlert[]
+  notifications   Notification[]
+  auditLogs       AuditLog[]
+  conversations   AIConversation[]
+  manualVersions  LegalActVersion[]
+  reviewsAssigned ReviewTask[]           @relation("ReviewAssignee")
+  reviewsResolved ReviewTask[]           @relation("ReviewResolver")
+  sessions        UserSession[]
+}
+
+// Signed-in browser session. Only the SHA-256 of the cookie value is stored.
+model UserSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique @db.Char(64)
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+// One-time sign-in link sent by email. Only the SHA-256 of the token is stored.
+model LoginToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  email     String
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+model UserSubscription {
+  id                   String             @id @default(uuid()) @db.Uuid
+  userId               String             @db.Uuid
+  // Plan codes and their entitlements live in configuration, not in code.
+  planCode             String
+  status               SubscriptionStatus
+  stripeCustomerId     String?
+  stripeSubscriptionId String?            @unique
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+}
+
+model UserBookmark {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  legalActId String   @db.Uuid
+  articleKey String?
+  note       String?
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  legalAct LegalAct @relation(fields: [legalActId], references: [id])
+
+  @@unique([userId, legalActId, articleKey])
+}
+
+model UserLegislativeAlert {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  legalActId String   @db.Uuid
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  legalAct LegalAct @relation(fields: [legalActId], references: [id])
+
+  @@unique([userId, legalActId])
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  kind      String
+  payload   Json
+  readAt    DateTime?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, readAt])
+  @@index([sentAt, createdAt])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  // Null for system or token-authenticated admin actions.
+  actorUserId String?  @db.Uuid
+  actorLabel  String
+  action      String
+  targetType  String?
+  targetId    String?
+  details     Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id])
+
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+}
+
+model AIConversation {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String?  @db.Uuid
+  title            String?
+  // [{ role, content, citations, createdAt }]; moved to its own table in Phase 5 if needed.
+  messages         Json
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId, updatedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Consolidated forms ("Forma consolidată") read from legislatie.just.ro
+// DetaliiDocument pages. They are NOT official: the authentic text is the one
+// published in Monitorul Oficial (DATA_SOURCES.md §4). Kept apart from
+// LegalActVersion so the integrity rules for official texts stay untouched.
+// ---------------------------------------------------------------------------
+
+// One consolidation of a watched code, as one page showed it.
+model ConsolidatedText {
+  id                  String   @id @default(uuid()) @db.Uuid
+  // WATCHED_ACTS key: "codul-fiscal", "normele-codului-fiscal", "codul-de-procedura-fiscala".
+  watchKey            String
+  // The code's text record (e.g. codul-fiscal-2015) whose page was read.
+  legalActId          String   @db.Uuid
+  sourceId            String   @db.Uuid
+  // Portal id of the page read (the text record's id) and of the consolidation it showed.
+  pageId              String
+  documentId          String?
+  // Date of the consolidation: amendments applying from this date are included.
+  asOf                DateTime @db.Date
+  title               String
+  subtitle            String
+  // Every consolidation the page listed, newest first: [{ documentId, date }].
+  history             Json
+  // Editorial notes before the first title, verbatim.
+  preamble            Json
+  // SHA-256 of the parsed structure; a new row is written only when it changes.
+  contentHash         String   @db.Char(64)
+  articleCount        Int
+  changeCount         Int      @default(0)
+  // Changes whose old text is still to be read from an earlier consolidation.
+  pendingOldTexts     Int      @default(0)
+  isCurrent           Boolean  @default(false)
+  rawSourceDocumentId String   @db.Uuid
+  fetchedAt           DateTime
+  lastCheckedAt       DateTime
+  createdAt           DateTime @default(now())
+
+  legalAct          LegalAct              @relation(fields: [legalActId], references: [id])
+  source            LegislativeSource     @relation(fields: [sourceId], references: [id])
+  rawSourceDocument RawSourceDocument     @relation(fields: [rawSourceDocumentId], references: [id])
+  articles          ConsolidatedArticle[]
+  changes           ConsolidatedChange[]
+
+  @@unique([watchKey, contentHash])
+  @@index([watchKey, isCurrent])
+}
+
+model ConsolidatedArticle {
+  id                 String           @id @default(uuid()) @db.Uuid
+  consolidatedTextId String           @db.Uuid
+  // "331", "500^1", "anexa-1".
+  articleKey         String
+  // ARTICLE, ANNEX or POINT (a point of the Norme).
+  kind               String
+  position           Int
+  label              String
+  title              String
+  // Enclosing divisions, outermost first.
+  divisions          Json
+  // The unit tree (see core consolidated/page.ts Unit), notes included.
+  body               Json
+  // Plain text, labels included, for display fallbacks and search.
+  text               String
+  // Lowercase, without diacritics: what search matches against.
+  searchText         String
+  // Date of the latest change shown for this article, if any.
+  lastChangedAt      DateTime?        @db.Date
+  consolidatedText   ConsolidatedText @relation(fields: [consolidatedTextId], references: [id], onDelete: Cascade)
+
+  @@unique([consolidatedTextId, articleKey])
+  @@index([consolidatedTextId, position])
+}
+
+// The last change of one provision, with its text before and after.
+model ConsolidatedChange {
+  id                 String           @id @default(uuid()) @db.Uuid
+  consolidatedTextId String           @db.Uuid
+  articleKey         String
+  // Path inside the article: "" (whole article), "(2)", "(2)|a)|1.".
+  provisionKey       String
+  // "art. 331 alin. (6)".
+  label              String
+  position           Int
+  // MODIFIED, INSERTED, REPEALED or OTHER.
+  op                 String
+  // Date the consolidation applies the change from ("la 11-12-2026").
+  effectiveDate      DateTime         @db.Date
+  // The portal's note, verbatim (whitespace collapsed).
+  note               String
+  byActHeading       String?
+  byActType          ActType?
+  byActNumber        String?
+  byActDate          DateTime?        @db.Date
+  // The amending act, when it is in the database.
+  byActId            String?          @db.Uuid
+  publicationNumber  String?
+  publicationDate    DateTime?        @db.Date
+  newText            String
+  oldText            String?
+  // FOUND, NEW_PROVISION, NOT_FOUND or PENDING (earlier consolidation not read yet).
+  oldStatus          String
+  // The consolidation the old text was read from.
+  oldAsOf            DateTime?        @db.Date
+  oldDocumentId      String?
+  consolidatedText   ConsolidatedText @relation(fields: [consolidatedTextId], references: [id], onDelete: Cascade)
+  byAct              LegalAct?        @relation("ChangeByAct", fields: [byActId], references: [id], onDelete: SetNull)
+
+  @@unique([consolidatedTextId, articleKey, provisionKey])
+  @@index([consolidatedTextId, effectiveDate])
+  @@index([byActId])
+}

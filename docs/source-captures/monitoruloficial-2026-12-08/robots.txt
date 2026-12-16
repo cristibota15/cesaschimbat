@@ -1,0 +1,28 @@
+User-agent: *
+Disallow: /wp-admin/
+Disallow: /?s=
+Disallow: /search/
+Disallow: /docs/
+Disallow: /mobootstrap/
+Disallow: /ramo_customs/
+Disallow: /locale/
+Disallow: /*add_to_wishlist=
+Disallow: /*add-to-cart=
+Allow: /wp-admin/admin-ajax.php
+
+User-agent: meta-externalagent
+Disallow: /
+Crawl-delay: 30
+
+User-agent: facebookexternalhit
+Disallow: /en/produs/
+Disallow: /?add_to_wishlist=
+Disallow: /?add-to-cart=
+Crawl-delay: 10
+
+Sitemap: https://monitoruloficial.ro/post-sitemap.xml
+Sitemap: https://monitoruloficial.ro/page-sitemap.xml
+Sitemap: https://monitoruloficial.ro/product-sitemap.xml
+Sitemap: https://monitoruloficial.ro/porto_builder-sitemap.xml
+Sitemap: https://monitoruloficial.ro/category-sitemap.xml
+Sitemap: https://monitoruloficial.ro/product_cat-sitemap.xml

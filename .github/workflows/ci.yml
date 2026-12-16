@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  integration:
+    name: Integration and API tests
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: lege
+          POSTGRES_PASSWORD: lege_dev_password
+          POSTGRES_DB: lege
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lege -d lege" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8.6-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      meilisearch:
+        image: getmeili/meilisearch:v1.59.0
+        env:
+          MEILI_MASTER_KEY: ci_master_key_0123456789abcdef
+          MEILI_NO_ANALYTICS: "true"
+        ports: ["7700:7700"]
+    env:
+      DATABASE_URL: postgresql://lege:lege_dev_password@localhost:5433/lege
+      REDIS_URL: redis://localhost:6379
+      MEILI_URL: http://localhost:7700
+      MEILI_MASTER_KEY: ci_master_key_0123456789abcdef
+      ADMIN_API_TOKEN: ci_admin_token_0123456789abcdef0123456789abcdef
+      JUST_RO_USER_AGENT: lege-update-ci/0.1 (offline tests)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp .env.example .env
+      - run: pnpm build
+      - run: pnpm --filter @lege/db migrate:deploy
+      - run: pnpm test:integration
+      - run: pnpm --filter @lege/api test:api
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm audit --prod --audit-level high

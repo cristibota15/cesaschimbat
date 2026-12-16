@@ -1,0 +1,29 @@
+name: Live source check
+
+# Talks to legislatie.just.ro. Never part of regular CI: run manually or weekly.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    env:
+      JUST_RO_USER_AGENT: ${{ vars.JUST_RO_USER_AGENT }}
+      LIVE_SOURCE_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @lege/db build && pnpm --filter @lege/core build
+      - run: pnpm --filter @lege/core exec vitest run --project live

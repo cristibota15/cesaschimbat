@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@lege/api...",
+  "outputDirectory": "public",
+  "regions": ["fra1"],
+  "functions": {
+    "api/index.js": { "maxDuration": 800, "memory": 2048 }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "crons": [
+    { "path": "/v1/cron/consolidated-sync", "schedule": "0 3,4,7,8,11,12,15,16 * * *" },
+    { "path": "/v1/cron/mo-latest", "schedule": "5 3,4,7,8,11,12,15,16 * * *" },
+    { "path": "/v1/cron/watch-sync", "schedule": "15 3,4 * * *" },
+    { "path": "/v1/cron/freshness", "schedule": "30 1 * * *" }
+  ]
+}
