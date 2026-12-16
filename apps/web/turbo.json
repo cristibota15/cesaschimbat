@@ -4,7 +4,14 @@
   "tasks": {
     "build": {
       "outputs": [".next/**", "!.next/cache/**"],
-      "env": ["API_URL", "NEXT_PUBLIC_SITE_URL"]
+      "env": [
+        "API_URL",
+        "NEXT_PUBLIC_SITE_URL",
+        "WEB_API_TOKEN",
+        "REVALIDATE_SECRET",
+        "FEATURE_ACCOUNTS",
+        "FEATURE_ASSISTANT"
+      ]
     }
   }
 }
