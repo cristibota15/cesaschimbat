@@ -2,7 +2,7 @@
 
 ## Ready for Vercel + Supabase + Cloudflare (2026-12-15)
 
-- **API runs as one Vercel function** (`apps/api/api/index.js` → `src/serverless.ts`, `apps/api/vercel.json`); the long-running server shares the same setup (`src/bootstrap.ts`).
+- **API runs as one Vercel function** (`apps/api/api/index.js` → `dist/vercel.cjs`, a single esbuild bundle of `src/serverless.ts`, because Vercel cannot `require()` the ESM-only NestJS 12; `apps/api/vercel.json`); the long-running server shares the same setup (`src/bootstrap.ts`).
 - **Redis and Meilisearch are optional.** Empty `REDIS_URL`/`MEILI_URL`: no queues (admin queueing answers 503 `QUEUES_DISABLED`), `/v1/search` answers 503 `SEARCH_DISABLED`, health reports them `disabled`. The site's search uses Postgres and is unaffected.
 - **Cron routes replace the worker** there: `/v1/cron/{consolidated-sync,mo-latest,watch-sync,freshness}` behind `CRON_SECRET`, run the worker's jobs inline. Vercel Cron is UTC, so each is called at both possible UTC hours and runs only at its Romanian hour (6, 10, 14, 18 all year). Measured locally: consolidated sync 14 s without changes, Monitorul Oficial 1.4 s, the 5 daily searches 99 s.
 - **Web → API token** (`WEB_API_TOKEN`, header `x-lege-web-token`): the site's own requests skip the per-IP limit, which had made pages fail with 500 under load. Crawl of all 1,802 article pages afterwards: 0 errors, every change has its marker, none over 2 s.

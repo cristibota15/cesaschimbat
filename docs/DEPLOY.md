@@ -86,7 +86,7 @@ Pentru că e un monorepo, creezi **două proiecte Vercel din același repository
 
 - **Root Directory:** `apps/api`. Restul vine din `apps/api/vercel.json`:
   - instalare și build din rădăcina monorepo-ului;
-  - funcția `api/index.js`, cu maxim 800 s și 2 GB;
+  - funcția `api/index.js`, cu maxim 800 s și 2 GB. Ea încarcă `dist/vercel.cjs`, tot API-ul într-un singur fișier făcut de esbuild la build: NestJS 12 e doar ESM, iar runtime-ul Vercel nu poate face `require()` pe ESM;
   - regiunea `fra1`;
   - cron-urile.
 - **Variabile de mediu (Production):**
