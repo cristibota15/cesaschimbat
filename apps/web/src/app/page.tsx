@@ -4,6 +4,7 @@ import { getCodeChanges, getCodes } from "@/lib/api";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { CodeChange, CodeSummary } from "@/lib/types";
 import { codeArticlePath, codeChangesPath, codePath, provisionAnchorId } from "@/lib/urls";
+import { connection } from "next/server";
 
 interface Batch {
   date: string;
@@ -27,6 +28,8 @@ function batches(lists: Array<{ code: CodeSummary; items: CodeChange[] }>): Batc
 }
 
 export default async function HomePage() {
+  // Render on request, not at build time: the build must not need a running API (CI has none). API answers stay cached via fetch revalidate.
+  await connection();
   const codes = (await getCodes()).items;
   const ready = codes.filter((c) => c.asOf);
   const recent = await Promise.all(ready.map(async (code) => ({ code, items: (await getCodeChanges(code.key, 1, 12)).items })));

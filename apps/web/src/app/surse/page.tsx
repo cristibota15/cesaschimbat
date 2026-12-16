@@ -3,12 +3,15 @@ import { getStats } from "@/lib/api";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { VALIDATION_STATUS, VERSION_KIND } from "@/lib/labels";
 import type { ValidationStatus, VersionKind } from "@/lib/types";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Surse și verificare" };
 
 const AVAILABILITY: Record<string, string> = { AVAILABLE: "disponibilă", DEGRADED: "funcționează parțial", UNAVAILABLE: "indisponibilă", UNKNOWN: "necunoscută" };
 
 export default async function SourcesPage() {
+  // Render on request, not at build time: the build must not need a running API (CI has none). API answers stay cached via fetch revalidate.
+  await connection();
   const stats = await getStats();
   return (
     <div className="page page-narrow prose">

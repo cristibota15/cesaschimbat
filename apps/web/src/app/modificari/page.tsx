@@ -5,10 +5,13 @@ import { getChanges } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { actReference } from "@/lib/labels";
 import { actPath, comparePath, versionPath } from "@/lib/urls";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Texte adăugate recent" };
 
 export default async function ChangesPage() {
+  // Render on request, not at build time: the build must not need a running API (CI has none). API answers stay cached via fetch revalidate.
+  await connection();
   const { items } = await getChanges(100);
   return (
     <div className="page">

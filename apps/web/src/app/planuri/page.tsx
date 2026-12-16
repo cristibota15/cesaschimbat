@@ -5,10 +5,13 @@ import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
 import type { Plan } from "@/lib/types";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Gratuit pentru toți" };
 
 export default async function FreePage() {
+  // Render on request, not at build time: the build must not need a running API (CI has none). API answers stay cached via fetch revalidate.
+  await connection();
   if (!FEATURES.accounts) notFound();
   const r = await apiFetch<{ plans: Plan[]; billingEnabled: boolean }>("/v1/plans");
   const plan = r.ok ? r.data.plans[0] : undefined;
