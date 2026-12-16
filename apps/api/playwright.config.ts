@@ -13,7 +13,8 @@ function rootEnv(): Record<string, string> {
   return out;
 }
 
-const env = rootEnv();
+/** Variables set in the environment (CI sets its own service keys) win over the root .env file, as the spec files already do. */
+const env: Record<string, string | undefined> = { ...rootEnv(), ...process.env };
 const port = 4100;
 /**
  * A second server set up as the product runs on Vercel: accounts and the
