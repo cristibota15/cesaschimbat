@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { shortAct } from "@/components/code/UnitView";
 import { getCodeChanges, getCodes } from "@/lib/api";
@@ -5,6 +6,8 @@ import { formatDate, formatNumber } from "@/lib/format";
 import type { CodeChange, CodeSummary } from "@/lib/types";
 import { codeArticlePath, codeChangesPath, codePath, provisionAnchorId } from "@/lib/urls";
 import { connection } from "next/server";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 interface Batch {
   date: string;

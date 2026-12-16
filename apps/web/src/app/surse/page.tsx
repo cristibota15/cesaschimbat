@@ -5,7 +5,7 @@ import { VALIDATION_STATUS, VERSION_KIND } from "@/lib/labels";
 import type { ValidationStatus, VersionKind } from "@/lib/types";
 import { connection } from "next/server";
 
-export const metadata: Metadata = { title: "Surse și verificare" };
+export const metadata: Metadata = { title: "Surse și verificare", alternates: { canonical: "/surse" } };
 
 const AVAILABILITY: Record<string, string> = { AVAILABLE: "disponibilă", DEGRADED: "funcționează parțial", UNAVAILABLE: "indisponibilă", UNKNOWN: "necunoscută" };
 

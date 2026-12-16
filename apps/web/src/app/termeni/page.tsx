@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_DOMAIN } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Termeni de utilizare" };
+export const metadata: Metadata = { title: "Termeni de utilizare", alternates: { canonical: "/termeni" } };
 
 export default function TermsPage() {
   return (

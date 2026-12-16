@@ -9,8 +9,21 @@ import { firstParam, pageParam } from "@/lib/urls";
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
-  const tip = firstParam((await searchParams)["tip"]);
-  return { title: isActType(tip) ? ACT_TYPES[tip].plural : "Acte" };
+  const sp = await searchParams;
+  const tip = firstParam(sp["tip"]);
+  const type = isActType(tip) ? tip : undefined;
+  const page = pageParam(sp["pagina"]);
+  // Searches, number/year filters and other sort orders are endless variants of the same list: keep them out of the index.
+  const filtered = ["q", "numar", "an", "ordine"].some((k) => (firstParam(sp[k]) ?? "").trim() !== "");
+  const canonical = new URLSearchParams();
+  if (type) canonical.set("tip", type);
+  if (page > 1) canonical.set("pagina", String(page));
+  const qs = canonical.toString();
+  return {
+    title: type ? ACT_TYPES[type].plural : "Acte",
+    alternates: { canonical: qs ? `/acte?${qs}` : "/acte" },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 const SORTS = { relevanta: "relevance", publicare: "published", adaugare: "added" } as const;

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConsolidationNotice } from "@/components/code/ConsolidationNotice";
+import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { getCode } from "@/lib/api";
 import { formatDate, formatNumber } from "@/lib/format";
+import { codeDescription, codeHeading, codeLegislationLd, codeTitle } from "@/lib/seo";
 import type { CodeArticleBrief } from "@/lib/types";
 import { codeArticlePath, codeChangesPath, codePath, decodeParam } from "@/lib/urls";
 
@@ -11,7 +13,7 @@ type P = { params: Promise<{ key: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const code = await getCode(decodeParam((await params).key));
-  return { title: `${code.commonName} la zi`, description: `${code.commonName} (${code.citation}), forma consolidată la ${formatDate(code.asOf)}, cu modificările fiecărui articol.` };
+  return { title: codeTitle(code), description: codeDescription(code), alternates: { canonical: codePath(code.key) } };
 }
 
 interface Group {
@@ -81,9 +83,10 @@ export default async function CodePage({ params }: P) {
   const tree = groupByDivision(code.articles);
   return (
     <div className="page">
+      <JsonLd data={codeLegislationLd(code, codePath(code.key))} />
       <Breadcrumbs items={[{ href: "/", label: "Acasă" }, { label: code.commonName }]} />
       <header className="page-header">
-        <h1>{code.commonName}</h1>
+        <h1>{codeHeading(code)}</h1>
         <p className="lead">
           {code.title} {code.subtitle}
         </p>

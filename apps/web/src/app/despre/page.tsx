@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_DOMAIN } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Despre" };
+export const metadata: Metadata = { title: "Despre", alternates: { canonical: "/despre" } };
 
 export default function AboutPage() {
   return (

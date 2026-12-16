@@ -5,7 +5,7 @@ import { plural } from "@/lib/format";
 import { ACT_TYPES } from "@/lib/labels";
 import { connection } from "next/server";
 
-export const metadata: Metadata = { title: "Categorii" };
+export const metadata: Metadata = { title: "Categorii", alternates: { canonical: "/categorii" } };
 
 export default async function CategoriesPage() {
   // Render on request, not at build time: the build must not need a running API (CI has none). API answers stay cached via fetch revalidate.

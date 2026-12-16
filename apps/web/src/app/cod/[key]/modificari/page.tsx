@@ -5,15 +5,21 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Pagination } from "@/components/ui/Pagination";
 import { getCodeChanges } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
+import { codeChangesDescription, codeChangesTitle } from "@/lib/seo";
 import { codeChangesPath, codePath, decodeParam } from "@/lib/urls";
 
 type P = { params: Promise<{ key: string }>; searchParams: Promise<{ pagina?: string }> };
 
 const PER_PAGE = 30;
 
-export async function generateMetadata({ params }: P): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: P): Promise<Metadata> {
   const r = await getCodeChanges(decodeParam((await params).key), 1, 1);
-  return { title: `Modificări · ${r.code.commonName}` };
+  const page = Math.max(1, Math.min(1000, Number((await searchParams).pagina) || 1));
+  return {
+    title: codeChangesTitle(r.code, page),
+    description: codeChangesDescription(r.code, r.total),
+    alternates: { canonical: codeChangesPath(r.code.key, page) },
+  };
 }
 
 export default async function CodeChangesPage({ params, searchParams }: P) {

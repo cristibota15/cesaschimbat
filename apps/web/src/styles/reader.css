@@ -955,6 +955,12 @@ del.diff {
   scroll-margin-top: 5rem;
 }
 
+/* "din Codul fiscal" after the article number: part of the heading for search, quieter to the eye. */
+.article-title-code {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
 .article-title-sub {
   display: block;
   font-size: 0.6em;

@@ -10,7 +10,8 @@ import type { WatchedAct, WatchKey, WatchNotice, WatchUpdate } from "@/lib/types
 import { actPath, amendmentsPath, firstParam } from "@/lib/urls";
 
 export const metadata: Metadata = {
-  title: "Legislație fiscală",
+  title: "Acte fiscale noi în Monitorul Oficial – actualizat zilnic",
+  alternates: { canonical: "/fiscal" },
   description: "Modificări ale Codului fiscal, ale normelor sale metodologice și ale Codului de procedură fiscală, publicate în Monitorul Oficial.",
 };
 

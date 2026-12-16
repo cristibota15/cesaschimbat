@@ -3,9 +3,11 @@ import Link from "next/link";
 import { ChangeView } from "@/components/code/ChangeView";
 import { ConsolidationNotice } from "@/components/code/ConsolidationNotice";
 import { UnitView } from "@/components/code/UnitView";
+import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { getCodeArticle } from "@/lib/api";
 import { formatDate, plural } from "@/lib/format";
+import { articleDescription, articleLegislationLd, articleTitle, codeShortName } from "@/lib/seo";
 import type { CodeChange } from "@/lib/types";
 import { codeArticlePath, codePath, decodeParam } from "@/lib/urls";
 
@@ -14,8 +16,11 @@ type P = { params: Promise<{ key: string; article: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = await params;
   const r = await getCodeArticle(decodeParam(p.key), decodeParam(p.article));
-  const title = `${r.article.label}${r.article.title ? `: ${r.article.title}` : ""} · ${r.code.commonName}`;
-  return { title, description: `${r.article.label} din ${r.code.commonName}, forma consolidată la ${formatDate(r.code.asOf)}, cu versiunea veche și cea nouă a prevederilor modificate.` };
+  return {
+    title: articleTitle(r.code, r.article),
+    description: articleDescription(r),
+    alternates: { canonical: codeArticlePath(r.code.key, r.article.key) },
+  };
 }
 
 export default async function CodeArticlePage({ params }: P) {
@@ -26,11 +31,12 @@ export default async function CodeArticlePage({ params }: P) {
   const byKey = new Map<string, CodeChange>(r.changes.map((c) => [c.provisionKey, c]));
   return (
     <div className="page">
+      <JsonLd data={articleLegislationLd(code, article, codeArticlePath(key, article.key), codePath(key))} />
       <Breadcrumbs items={[{ href: "/", label: "Acasă" }, { href: codePath(key), label: code.commonName }, { label: article.label }]} />
       <header className="page-header">
         {article.divisions.length ? <p className="act-ref">{article.divisions.join(" · ")}</p> : null}
         <h1>
-          {article.label}
+          {article.label} <span className="article-title-code">din {codeShortName(code)}</span>
           {article.title ? <span className="article-title-sub">{article.title}</span> : null}
         </h1>
         <p className="lead">
