@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { SITE_DOMAIN, SOURCE_PORTAL } from "@/lib/site";
 import { codePath } from "@/lib/urls";
+import type { CodeMenuGroup } from "./CodesMenu";
 
-export function SiteFooter() {
+export function SiteFooter({ codes }: { codes: CodeMenuGroup[] }) {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
@@ -42,15 +43,11 @@ export function SiteFooter() {
         <nav aria-label="Consultare" className="footer-nav">
           <h2 className="footer-heading">Consultare</h2>
           <ul>
-            <li>
-              <Link href={codePath("codul-fiscal")}>Codul fiscal</Link>
-            </li>
-            <li>
-              <Link href={codePath("normele-codului-fiscal")}>Normele de aplicare</Link>
-            </li>
-            <li>
-              <Link href={codePath("codul-de-procedura-fiscala")}>Codul de procedură fiscală</Link>
-            </li>
+            {codes.flatMap((g) => g.codes).map((c) => (
+              <li key={c.key}>
+                <Link href={codePath(c.key)}>{c.label}</Link>
+              </li>
+            ))}
             <li>
               <Link href="/fiscal">Acte noi publicate</Link>
             </li>

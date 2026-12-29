@@ -363,7 +363,7 @@ export interface RelatedResponse {
 // ---------------------------------------------------------------------------
 // Fiscal watch feed (/v1/watch/<scope>)
 
-export type WatchKey = "codul-fiscal" | "normele-codului-fiscal" | "codul-de-procedura-fiscala";
+export type WatchKey = string;
 
 export type WatchRelationKind = "AMENDS" | "REPEALS" | "IMPLEMENTS" | "INTERPRETS" | "CORRECTS" | "REPUBLISHES" | "MENTIONS";
 
@@ -471,6 +471,8 @@ export interface AmendmentsResponse {
 export interface CodeSummary {
   key: string;
   commonName: string;
+  /** Heading in the codes menu. */
+  group?: string;
   citation: string;
   title?: string;
   subtitle?: string;

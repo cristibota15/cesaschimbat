@@ -116,12 +116,15 @@ export function parseNoteDetails(text: string): NoteDetails {
   };
 }
 
-const ARTICLE_LABEL = /^Articolul\s+(\d+)(?:\s*\^\s*(\d+))?\b/u;
+// Codul civil writes "Articolul 1.381" and sometimes "Articolul 1 074".
+const ARTICLE_LABEL = /^Articolul\s+(\d{1,3}(?:[. ]\d{3})+|\d+)(?:\s*\^\s*(\d+))?\b/u;
 const ANNEX_LABEL = /^Anexa(?:\s+nr\.\s*(\d+(?:\s*\^\s*\d+)?))?/iu;
 
 function articleKey(label: string): string | null {
   const m = ARTICLE_LABEL.exec(label);
-  return m ? (m[2] ? `${m[1]}^${m[2]}` : m[1]!) : null;
+  if (!m) return null;
+  const n = m[1]!.replace(/[. ]/g, "");
+  return m[2] ? `${n}^${m[2]}` : n;
 }
 
 // The dot is sometimes missing in the source ("120" for "120.").

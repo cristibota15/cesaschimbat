@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Căutare", robots: { index: false } 
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
-/** Searches the articles of the fiscal codes, and the titles of acts that touch them. */
+/** Searches the articles of the codes, and the titles of acts that touch them. */
 export default async function SearchPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const q = (firstParam(sp["q"]) ?? "").trim().slice(0, 200);
@@ -22,7 +22,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   return (
     <div className="page">
       <header className="page-header">
-        <h1>Căutare în codurile fiscale</h1>
+        <h1>Căutare în coduri</h1>
         <form action="/cautare" method="get" role="search" className="inline-search">
           <label htmlFor="search-q">Cuvinte din text sau numărul articolului</label>
           <div className="inline-search-row">

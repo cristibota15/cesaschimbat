@@ -2,23 +2,20 @@ import Link from "next/link";
 import type { Session } from "@/lib/api";
 import { FEATURES } from "@/lib/features";
 import { SITE_NAME } from "@/lib/site";
-import { codePath } from "@/lib/urls";
+import { CodesMenu, type CodeMenuGroup } from "./CodesMenu";
 import { HeaderSearch } from "./HeaderSearch";
 import { NavLink } from "./NavLink";
 import { NotificationsLink } from "./NotificationsLink";
 
 const NAV = [
   { href: "/zile", label: "Istoric pe zile" },
-  { href: codePath("codul-fiscal"), label: "Codul fiscal" },
-  { href: codePath("normele-codului-fiscal"), label: "Normele" },
-  { href: codePath("codul-de-procedura-fiscala"), label: "Procedura fiscală" },
   { href: "/fiscal", label: "Acte noi" },
   { href: "/cautare", label: "Căutare" },
   ...(FEATURES.assistant ? [{ href: "/asistent", label: "Asistent" }] : []),
   { href: "/surse", label: "Surse" },
 ];
 
-export function SiteHeader({ session }: { session: Session }) {
+export function SiteHeader({ session, codes }: { session: Session; codes: CodeMenuGroup[] }) {
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -29,7 +26,7 @@ export function SiteHeader({ session }: { session: Session }) {
             <span className="wordmark-dash">-</span>
             {SITE_NAME.split("-").slice(1).join("-")}
           </span>
-          <span className="wordmark-tag">Codul fiscal la zi, cu sursa la vedere</span>
+          <span className="wordmark-tag">Codurile la zi, cu sursa la vedere</span>
         </Link>
         <HeaderSearch />
         {FEATURES.accounts ? (
@@ -50,6 +47,7 @@ export function SiteHeader({ session }: { session: Session }) {
         ) : null}
       </div>
       <nav className="site-nav" aria-label="Navigare principală">
+        <CodesMenu groups={codes} />
         <ul>
           {NAV.map((n) => (
             <li key={n.href}>

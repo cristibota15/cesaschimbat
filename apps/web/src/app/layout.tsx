@@ -4,6 +4,7 @@ import { SessionProvider } from "@/components/SessionContext";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getSession } from "@/lib/api";
+import { codeMenuGroups } from "@/lib/codes-menu";
 import { SITE_DOMAIN, SITE_NAME, SITE_URL } from "@/lib/site";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
@@ -39,7 +40,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
+  const [session, codes] = await Promise.all([getSession(), codeMenuGroups()]);
   const clientSession = {
     signedIn: session.state === "signed-in",
     unavailable: session.state === "unavailable",
@@ -53,11 +54,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Sari la conținut
         </a>
         <SessionProvider value={clientSession} expired={session.state === "expired"}>
-          <SiteHeader session={session} />
+          <SiteHeader session={session} codes={codes} />
           <main id="continut" tabIndex={-1}>
             {children}
           </main>
-          <SiteFooter />
+          <SiteFooter codes={codes} />
         </SessionProvider>
       </body>
     </html>

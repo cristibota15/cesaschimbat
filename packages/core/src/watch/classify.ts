@@ -10,7 +10,7 @@ import { isWatchedRecord, WATCHED_ACTS, type WatchedActSpec } from "./scope.js";
  * Bump WATCH_RULES_VERSION whenever the output for some input can change: the
  * classification job then re-reads every act.
  */
-export const WATCH_RULES_VERSION = 1;
+export const WATCH_RULES_VERSION = 2;
 
 export interface ClassifiableAct {
   actType: ActType;

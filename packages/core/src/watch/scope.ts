@@ -4,7 +4,7 @@ import type { SearchQuery } from "../providers/types.js";
 /**
  * Watched acts: a short, curated list of acts followed closely for updates
  * published in Monitorul Oficial (Partea I and Partea I bis). The first scope
- * is the one accountants use daily. Civil and criminal codes come later.
+ * is the one accountants use daily. The other codes follow it.
  *
  * Everything here is written by hand. Patterns are deliberately narrow: a
  * missed update is caught by people reading the feed; a wrong one misleads them.
@@ -23,6 +23,13 @@ export interface WatchedActSpec {
   key: string;
   scope: string;
   commonName: string;
+  /** Heading of the codes menu. */
+  group: string;
+  /**
+   * Fewest articles a correct reading of the consolidated page can give. Fewer
+   * means the page was misread: nothing is stored and the code stays hidden.
+   */
+  minArticles?: number;
   /** How the act is cited in full. */
   citation: string;
   /**
@@ -46,6 +53,8 @@ export interface WatchedActSpec {
 }
 
 export const FISCAL_SCOPE = "fiscal";
+/** The other codes (owner's decision, 2026-12-29). Acts touching them come from the daily import of every act, so they need no searches of their own. */
+export const CODES_SCOPE = "coduri";
 
 const CF = String.raw`227\s*\/\s*2015`;
 const CPF = String.raw`207\s*\/\s*2015`;
@@ -55,10 +64,50 @@ const NORMS =
   String.raw`Normel(?:e|or)\s+metodologice\s+de\s+aplicare\s+a\s+Legii\s+nr\.\s*${CF}(?:\s+privind\s+Codul\s+fiscal)?` +
   String.raw`(?:\s*,\s*aprobate\s+prin\s+Hot[ăa]r[âa]rea\s+Guvernului\s+nr\.\s*1\s*\/\s*2016)?`;
 
+interface OtherCode {
+  key: string;
+  name: string;
+  group: string;
+  type: ActType;
+  number: number;
+  year: number;
+  /** "17 iulie 2009", as the text record's title says. */
+  adopted: string;
+  minArticles: number;
+  /** The name as acts write it, in any case: "Codului penal". */
+  mention: string;
+  /** Years of older codes with the same name. */
+  older?: string;
+}
+
+function otherCode(c: OtherCode): WatchedActSpec {
+  const act = c.type === "LEGE" ? String.raw`Leg(?:ea|ii)` : String.raw`Ordonan[țţt](?:a|ei)\s+de\s+urgen[țţt][ăae]\s+a\s+Guvernului`;
+  const older = c.older ? String.raw`(?!\s+(?:din\s+|de\s+la\s+)?(?:\d{1,2}\s+\p{L}+\s+)?(?:${c.older}))` : "";
+  return {
+    key: c.key,
+    scope: CODES_SCOPE,
+    commonName: c.name,
+    group: c.group,
+    minArticles: c.minArticles,
+    citation: `${c.type === "LEGE" ? "Legea" : "OUG"} nr. ${c.number}/${c.year}`,
+    records: [
+      { actType: c.type, number: String(c.number), year: c.year },
+      { actType: "COD", number: null, year: c.year, titlePattern: new RegExp(String.raw`^${c.name}(?!\p{L})`, "iu") },
+    ],
+    mentions: [
+      { pattern: new RegExp(String.raw`(?<!\p{L})${act}\s+nr\.\s*${c.number}\s*\/\s*${c.year}(?!\d)`, "giu"), confidence: 0.9 },
+      { pattern: new RegExp(String.raw`(?<!\p{L})Codul(?:ui)?\s+${c.mention}(?!\p{L})${older}`, "giu"), confidence: 0.8 },
+    ],
+    searches: () => [],
+    seeds: [{ title: `${c.name} din ${c.adopted}`, year: c.year }],
+  };
+}
+
 export const WATCHED_ACTS: readonly WatchedActSpec[] = [
   {
     key: "normele-codului-fiscal",
     scope: FISCAL_SCOPE,
+    group: "Fiscal",
     commonName: "Normele metodologice de aplicare a Codului fiscal",
     citation: "Hotărârea Guvernului nr. 1/2016",
     records: [
@@ -77,6 +126,7 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
   {
     key: "codul-fiscal",
     scope: FISCAL_SCOPE,
+    group: "Fiscal",
     commonName: "Codul fiscal",
     citation: "Legea nr. 227/2015",
     records: [
@@ -97,6 +147,7 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
   {
     key: "codul-de-procedura-fiscala",
     scope: FISCAL_SCOPE,
+    group: "Fiscal",
     commonName: "Codul de procedură fiscală",
     citation: "Legea nr. 207/2015",
     records: [
@@ -114,7 +165,20 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
     ],
     seeds: [{ title: "Codul de procedură fiscală", year: 2015 }],
   },
+  otherCode({ key: "codul-civil", name: "Codul civil", group: "Civil", type: "LEGE", number: 287, year: 2009, adopted: "17 iulie 2009", minArticles: 2500, mention: "civil", older: "186\\d" }),
+  otherCode({ key: "codul-de-procedura-civila", name: "Codul de procedură civilă", group: "Civil", type: "LEGE", number: 134, year: 2010, adopted: "1 iulie 2010", minArticles: 1000, mention: "de\\s+procedur[ăa]\\s+civil[ăa]", older: "186\\d|1900" }),
+  otherCode({ key: "codul-penal", name: "Codul penal", group: "Penal", type: "LEGE", number: 286, year: 2009, adopted: "17 iulie 2009", minArticles: 430, mention: "penal", older: "19[36]\\d" }),
+  otherCode({ key: "codul-de-procedura-penala", name: "Codul de procedură penală", group: "Penal", type: "LEGE", number: 135, year: 2010, adopted: "1 iulie 2010", minArticles: 580, mention: "de\\s+procedur[ăa]\\s+penal[ăa]", older: "19[36]\\d" }),
+  otherCode({ key: "codul-muncii", name: "Codul muncii", group: "Muncă și administrație", type: "LEGE", number: 53, year: 2003, adopted: "24 ianuarie 2003", minArticles: 270, mention: "muncii", older: "19\\d\\d" }),
+  otherCode({ key: "codul-administrativ", name: "Codul administrativ", group: "Muncă și administrație", type: "ORDONANTA_URGENTA", number: 57, year: 2019, adopted: "3 iulie 2019", minArticles: 600, mention: "administrativ" }),
 ];
+
+/** Codes read in consolidated form, in menu order. */
+export function consolidatedCodes(): WatchedActSpec[] {
+  const order = ["codul-fiscal", "normele-codului-fiscal", "codul-de-procedura-fiscala"];
+  const at = (w: WatchedActSpec) => (order.includes(w.key) ? order.indexOf(w.key) : order.length);
+  return [...WATCHED_ACTS].sort((a, b) => at(a) - at(b));
+}
 
 export function watchedActsInScope(scope: string): WatchedActSpec[] {
   return WATCHED_ACTS.filter((w) => w.scope === scope);

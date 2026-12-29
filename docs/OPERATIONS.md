@@ -54,7 +54,7 @@ The first product scope is what accountants use: Codul fiscal (Legea nr. 227/201
 
 | Job | Schedule (`SCHEDULE_TZ`, default Europe/Bucharest) | Flag | Cost |
 |---|---|---|---|
-| `consolidated-sync` | `CONSOLIDATED_CRON`, default 06:00, 10:00, 14:00, 18:00 | `CONSOLIDATED_ENABLED` | 1 legislatie.just.ro page per code (~7 MB), plus at most `CONSOLIDATED_MAX_HISTORY_PAGES` earlier consolidations for old texts. At most 4 runs a day: the worker refuses a pattern with more (owner's decision, 2026-12-15) |
+| `consolidated-sync` | `CONSOLIDATED_CRON`, default 06:00, 10:00, 14:00, 18:00 | `CONSOLIDATED_ENABLED` | 1 legislatie.just.ro page per code (up to ~7 MB; 9 codes), plus up to 2 search pages for a code whose record is not in the database yet; a code appears in the menu only after its text was read with at least `minArticles` articles, plus at most `CONSOLIDATED_MAX_HISTORY_PAGES` earlier consolidations for old texts. At most 4 runs a day: the worker refuses a pattern with more (owner's decision, 2026-12-15) |
 | `watch-sync` (scope `fiscal`) | `FISCAL_WATCH_CRON`, default 06:15 daily | `FISCAL_WATCH_ENABLED` | 5 portal searches for the current year, ~45 pages, ~2 min. Each search is its own `ImportJob` (kind INCREMENTAL, `params.watch = "fiscal"`) on the ingest queue, capped at `WATCH_MAX_PAGES_PER_QUERY` |
 | `mo-latest` | `MO_LATEST_CRON`, default 06:05, 10:05, 14:05, 18:05 | `MO_LATEST_ENABLED` | 1 request to monitoruloficial.ro, at most 4 a day: the worker refuses a pattern with more (owner's decision, 2026-12-15) |
 | `notify-email` | `NOTIFY_EMAIL_CRON`, default every 15 min | `SMTP_URL` set | database and SMTP only |

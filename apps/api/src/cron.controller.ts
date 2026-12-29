@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import {
   classifyWatchedActs,
+  codesWithoutRecord,
   createImportJob,
   DocumentPageClient,
   FISCAL_SCOPE,
@@ -45,7 +46,7 @@ import { DB } from "./infra.module.js";
  * year. ?force=1 skips the hour check (manual runs).
  */
 const TASKS = {
-  /** Consolidated Codul fiscal, Norme and CPF (owner's decision, 2026-12-15: 6, 10, 14, 18). */
+  /** Consolidated codes: Codul fiscal, Norme, CPF (owner's decision, 2026-12-15: 6, 10, 14, 18). */
   "consolidated-sync": { hours: [6, 10, 14, 18] },
   /** Monitorul Oficial home page, four reads a day. */
   "mo-latest": { hours: [6, 10, 14, 18] },
@@ -116,7 +117,9 @@ export class CronController {
           timeoutMs: Math.max(c.JUST_RO_TIMEOUT_MS, 120_000),
           minIntervalMs: c.CONSOLIDATED_MIN_INTERVAL_MS,
         });
-        return syncConsolidatedForms({ db: this.db, client, maxHistoryPages: c.CONSOLIDATED_MAX_HISTORY_PAGES, logger: this.logger, signal });
+        const seeded = await this.seedCodes(signal);
+        const synced = await syncConsolidatedForms({ db: this.db, client, maxHistoryPages: c.CONSOLIDATED_MAX_HISTORY_PAGES, logger: this.logger, signal });
+        return { ...synced, seeded };
       }
       case "mo-latest": {
         const client = new MonitorulOficialClient({
@@ -147,6 +150,27 @@ export class CronController {
         return { flagged, olderThan };
       }
     }
+  }
+
+  /** Imports the record of each code that is not in the database yet (a new code in watch/scope.ts). */
+  private async seedCodes(signal: AbortSignal): Promise<Array<{ code: string; status: string }>> {
+    const missing = await codesWithoutRecord(this.db);
+    if (!missing.length) return [];
+    const provider = this.justRo();
+    const out: Array<{ code: string; status: string }> = [];
+    for (const spec of missing) {
+      for (const query of spec.seeds) {
+        try {
+          const importJobId = await createImportJob(this.db, provider, { kind: "MANUAL", params: { query: { ...query }, maxPages: 2, seed: spec.key } as Prisma.InputJsonValue, triggeredBy: "cron:seed-codes" });
+          const s = await runSearchImport({ db: this.db, provider, importJobId, query, maxPages: 2, resume: false, logger: this.logger, signal });
+          out.push({ code: spec.key, status: s.status });
+        } catch (err) {
+          if (signal.aborted) throw err;
+          out.push({ code: spec.key, status: err instanceof Error ? err.message : String(err) });
+        }
+      }
+    }
+    return out;
   }
 
   private justRo(): JustRoSoapProvider {

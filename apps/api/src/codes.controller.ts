@@ -1,4 +1,4 @@
-import { foldForMatching, FISCAL_SCOPE, keyedUnitTree, watchedAct, watchedActsInScope, type ConsolidatedArticleKind, type Unit } from "@lege/core";
+import { foldForMatching, consolidatedCodes, FISCAL_SCOPE, keyedUnitTree, watchedAct, type ConsolidatedArticleKind, type Unit } from "@lege/core";
 import type { Db } from "@lege/db";
 import { Controller, Get, Inject, NotFoundException, Param, Query } from "@nestjs/common";
 import { z } from "zod";
@@ -7,7 +7,7 @@ import { DB } from "./infra.module.js";
 import { ZodPipe } from "./zod.js";
 
 /**
- * The fiscal codes as consolidated by legislatie.just.ro ("Forma consolidată").
+ * The codes as consolidated by legislatie.just.ro ("Forma consolidată").
  * Unofficial: every response carries the consolidation date and the source
  * page, and the web says the authentic text is the one in Monitorul Oficial.
  */
@@ -118,16 +118,17 @@ export class CodesController {
 
   private async current(key: string) {
     const spec = watchedAct(key);
-    if (!spec || spec.scope !== FISCAL_SCOPE) throw new NotFoundException({ error: "CODE_NOT_FOUND", message: "Codul nu este urmărit." });
+    if (!spec) throw new NotFoundException({ error: "CODE_NOT_FOUND", message: "Codul nu este urmărit." });
     const text = await this.db.consolidatedText.findFirst({ where: { watchKey: key, isCurrent: true } });
     if (!text) throw new NotFoundException({ error: "CONSOLIDATION_NOT_FOUND", message: "Forma consolidată nu a fost încă preluată." });
     return { spec, text };
   }
 
-  private codeView(spec: { key: string; commonName: string; citation: string }, text: Awaited<ReturnType<CodesController["current"]>>["text"]) {
+  private codeView(spec: { key: string; commonName: string; group: string; citation: string }, text: Awaited<ReturnType<CodesController["current"]>>["text"]) {
     return {
       key: spec.key,
       commonName: spec.commonName,
+      group: spec.group,
       citation: spec.citation,
       title: text.title,
       subtitle: text.subtitle,
@@ -142,12 +143,13 @@ export class CodesController {
 
   @Get()
   async list() {
-    const specs = watchedActsInScope(FISCAL_SCOPE);
+    const specs = consolidatedCodes();
     const texts = await this.db.consolidatedText.findMany({ where: { isCurrent: true, watchKey: { in: specs.map((s) => s.key) } } });
     return {
-      items: specs.map((spec) => {
+      // The fiscal codes are always listed; another code appears once its text has been read.
+      items: specs.filter((s) => s.scope === FISCAL_SCOPE || texts.some((t) => t.watchKey === s.key)).map((spec) => {
         const text = texts.find((t) => t.watchKey === spec.key);
-        return text ? this.codeView(spec, text) : { key: spec.key, commonName: spec.commonName, citation: spec.citation, asOf: null };
+        return text ? this.codeView(spec, text) : { key: spec.key, commonName: spec.commonName, group: spec.group, citation: spec.citation, asOf: null };
       }),
     };
   }
@@ -155,7 +157,7 @@ export class CodesController {
   /** Searches article text of the current consolidations: every word must appear. "art. 331" jumps to the article. */
   @Get("search")
   async search(@Query(new ZodPipe(SearchQuery)) q: z.infer<typeof SearchQuery>) {
-    const specs = watchedActsInScope(FISCAL_SCOPE).filter((s) => !q.code || s.key === q.code);
+    const specs = consolidatedCodes().filter((s) => !q.code || s.key === q.code);
     const texts = await this.db.consolidatedText.findMany({ where: { isCurrent: true, watchKey: { in: specs.map((s) => s.key) } }, select: { id: true, watchKey: true } });
     const codeOf = new Map(texts.map((t) => [t.id, t.watchKey]));
     const folded = foldForMatching(q.q);

@@ -1,4 +1,4 @@
-import { actLinks, displayText, gazettePart, type DayLink } from "@lege/core";
+import { actLinks, consolidatedCodes, displayText, gazettePart, type DayLink } from "@lege/core";
 import { Prisma, type ActType, type Db } from "@lege/db";
 import { Controller, Get, Inject, NotFoundException, Param, Query } from "@nestjs/common";
 import { z } from "zod";
@@ -21,12 +21,8 @@ const TEXT_LIMIT = 400_000;
 const NEW_TEXT_LIMIT = 1500;
 const CHANGES_LIMIT = 80;
 
-/** Pages of the consolidated codes, by the act that adopted them. */
-const CODE_PAGES: Record<string, string> = {
-  "LEGE|227|2015": "codul-fiscal",
-  "LEGE|207|2015": "codul-de-procedura-fiscala",
-  "HOTARARE_GUVERN|1|2016": "normele-codului-fiscal",
-};
+/** Keys of the consolidated codes, by the act that adopted them. */
+const CODE_KEYS = new Map<string, string>(consolidatedCodes().flatMap((c) => c.records.filter((r) => r.number).map((r) => [`${r.actType}|${r.number}|${r.year}`, c.key] as const)));
 
 const TYPE_ORDER: ActType[] = ["CONSTITUTIE", "LEGE_CONSTITUTIONALA", "COD", "LEGE", "ORDONANTA_URGENTA", "ORDONANTA", "HOTARARE_GUVERN", "HOTARARE", "ORDIN"];
 const rank = (t: ActType) => (TYPE_ORDER.includes(t) ? TYPE_ORDER.indexOf(t) : TYPE_ORDER.length);
@@ -96,15 +92,17 @@ export class DaysController {
       const actType = noticeType(n.title);
       return { notice: n, actType, links: actLinks({ actType, actNumber: n.actNumber, actYear: n.actDate?.getUTCFullYear() ?? null, title: n.title }) };
     });
+    const ready = new Set((await this.db.consolidatedText.findMany({ where: { isCurrent: true }, select: { watchKey: true } })).map((t) => t.watchKey));
     const targets = await this.targets([...read, ...pending].flatMap((x) => x.links));
     const view = (l: DayLink) => {
       const k = `${l.actType}|${l.number}|${l.year}`;
+      const code = CODE_KEYS.get(k);
       return {
         kind: l.kind,
         name: l.name,
         commonName: l.commonName,
         subject: l.commonName ? null : l.subject,
-        code: CODE_PAGES[k] ?? null,
+        code: code && ready.has(code) ? code : null,
         slug: targets.get(k) ?? null,
         foundIn: l.foundIn,
         changeCount: l.changes.length,

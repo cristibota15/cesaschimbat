@@ -5,13 +5,13 @@ import type { Logger } from "../logger.js";
 import { type DocumentPageClient, JUST_RO_BASE_URL, JUST_RO_HTML_SOURCE_CODE } from "../providers/just-ro/document-page.js";
 import { foldForMatching } from "../text/normalize.js";
 import { compareDates, formatIso, toUtcDate, type CalendarDate } from "../text/romanian-dates.js";
-import { FISCAL_SCOPE, watchedActsInScope, type WatchedActSpec } from "../watch/scope.js";
+import { consolidatedCodes, type WatchedActSpec } from "../watch/scope.js";
 import { resolveWatchedRecords } from "../watch/watch-store.js";
 import { parseConsolidatedPage, type ConsolidatedPage, type ConsolidationEntry, type Unit } from "./page.js";
 import { consolidatedArticles, findProvision, latestChanges, unitText, type ConsolidatedArticleData } from "./provisions.js";
 
 /**
- * Keeps the consolidated form of each fiscal code up to date.
+ * Keeps the consolidated form of each code up to date.
  *
  * One request per code reads the text record's page. A new consolidation is
  * stored with its articles and, for every provision, its last change. The text
@@ -23,7 +23,7 @@ import { consolidatedArticles, findProvision, latestChanges, unitText, type Cons
 export interface ConsolidatedSyncArgs {
   db: Db;
   client: DocumentPageClient;
-  /** Only this code; default: every watched act of the fiscal scope. */
+  /** Only this code; default: every code. */
   watchKey?: string;
   /** Earlier consolidations that may be fetched in this run, for all codes together. */
   maxHistoryPages?: number;
@@ -66,7 +66,19 @@ async function textRecord(db: Db, spec: WatchedActSpec) {
   const records = await resolveWatchedRecords(db, spec);
   const textRecordIds = records.filter((r) => r.actType === "COD" || r.actType === "NORMA").map((r) => r.id);
   if (!textRecordIds.length) return null;
-  return db.legalAct.findFirst({ where: { id: { in: textRecordIds } }, select: { id: true, slug: true, sourceIdentifier: true } });
+  // A republished code has two records; the later one is kept up to date.
+  return db.legalAct.findFirst({
+    where: { id: { in: textRecordIds } },
+    orderBy: [{ publicationDate: { sort: "desc", nulls: "last" } }, { createdAt: "asc" }],
+    select: { id: true, slug: true, sourceIdentifier: true },
+  });
+}
+
+/** Codes whose own text record has not been imported yet; their `seeds` bring it. */
+export async function codesWithoutRecord(db: Db): Promise<WatchedActSpec[]> {
+  const out: WatchedActSpec[] = [];
+  for (const spec of consolidatedCodes()) if (!(await textRecord(db, spec))) out.push(spec);
+  return out;
 }
 
 /**
@@ -122,7 +134,7 @@ export async function syncConsolidatedForms(args: ConsolidatedSyncArgs): Promise
   const { db, client, logger } = args;
   const now = args.now ?? (() => new Date());
   const source = await ensureJustRoHtmlSource(db);
-  const specs = watchedActsInScope(FISCAL_SCOPE).filter((s) => !args.watchKey || s.key === args.watchKey);
+  const specs = consolidatedCodes().filter((s) => !args.watchKey || s.key === args.watchKey);
   const budget = { left: args.maxHistoryPages ?? 2 };
   const codes: ConsolidatedCodeSummary[] = [];
 
@@ -139,6 +151,8 @@ export async function syncConsolidatedForms(args: ConsolidatedSyncArgs): Promise
       const page = parseConsolidatedPage(fetched.body);
       if (!page.asOf) throw new Error("the page lists no consolidation date");
       summary.asOf = iso(page.asOf);
+      const read = consolidatedArticles(page).filter((a) => a.kind === "ARTICLE").length;
+      if (spec.minArticles && read < spec.minArticles) throw new Error(`only ${read} articles read, at least ${spec.minArticles} expected`);
       const hash = structureHash(page);
       const existing = await db.consolidatedText.findUnique({ where: { watchKey_contentHash: { watchKey: spec.key, contentHash: hash } } });
       let textId: string;

@@ -9,7 +9,7 @@ export function HeaderSearch() {
   return (
     <form action="/cautare" method="get" role="search" className="header-search">
       <label htmlFor="header-q" className="visually-hidden">
-        Caută în codurile fiscale
+        Caută în coduri
       </label>
       <input id="header-q" name="q" type="search" placeholder="Caută în coduri, de ex. taxare inversă" autoComplete="off" />
       <button type="submit">Caută</button>

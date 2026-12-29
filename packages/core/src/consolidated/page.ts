@@ -125,6 +125,10 @@ function unitKind(cls: string): UnitKind | null {
   return m && UNIT_KINDS.has(m[1]!) ? (m[1] as UnitKind) : null;
 }
 
+function holdsArticle(el: Element): boolean {
+  return el.children.some((c) => isElement(c) && (classOf(c) === "S_ART" || holdsArticle(c)));
+}
+
 function emptyUnit(kind: UnitKind, label: string, name: string): Unit {
   return { kind, label, name, text: "", notes: [], editorial: [], children: [] };
 }
@@ -240,6 +244,22 @@ function readBody(nodes: ChildNode[], into: Unit): void {
       continue;
     }
     if (cls === "S_DEN" || cls === "S_HDR" || cls === "S_EMT" || cls === "S_PUB" || n.attribs["id"] === "fisaact") continue;
+    if (holdsArticle(n)) {
+      // A division this reader does not know by name (Codul civil has more levels than
+      // Codul fiscal): its articles must be read as articles, never as running text.
+      flushText();
+      const base = classOf(n);
+      const title = childByClass(n, `${base}_TTL`);
+      const name = childByClass(n, `${base}_DEN`);
+      if (!title) {
+        readBody(n.children, into);
+        continue;
+      }
+      const division = emptyUnit("SSEC", normalizeInline(decodeText(title)), name ? normalizeInline(decodeText(name)) : "");
+      readBody((childByClass(n, `${base}_BDY`) ?? n).children, division);
+      into.children.push(division);
+      continue;
+    }
     own.push(decodeText(n));
   }
   flushText();

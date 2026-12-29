@@ -91,7 +91,7 @@ function isTargetOf(spec: WatchedActSpec) {
 }
 
 /** Article-based acts: provisions are found by article. The norms are numbered by points within titles, which instructions do not name. */
-const ARTICLE_BASED = new Set(["codul-fiscal", "codul-de-procedura-fiscala"]);
+const isArticleBased = (spec: WatchedActSpec) => spec.records.some((r) => r.actType === "COD");
 
 async function currentText(db: Db, legalActId: string): Promise<string | null> {
   const act = await db.legalAct.findUnique({ where: { id: legalActId }, select: { currentVersion: { select: { normalizedContent: true } } } });
@@ -166,7 +166,7 @@ export async function amendmentView(db: Db, actId: string): Promise<AmendmentVie
     const records = await resolveWatchedRecords(db, spec);
     const record = records.find((r) => r.actType === "COD" || r.actType === "NORMA") ?? records[0] ?? null;
     const textRecord = record ? await db.legalAct.findUnique({ where: { id: record.id }, select: briefSelect }) : null;
-    const articleBased = ARTICLE_BASED.has(spec.key);
+    const articleBased = isArticleBased(spec);
     const earlier = articleBased && act.publication ? await history(db, spec, act.publication.publicationDate, act.id) : [];
     for (const section of sections) {
       const changes: ChangeView[] = [];
