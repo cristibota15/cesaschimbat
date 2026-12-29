@@ -10,12 +10,12 @@ export interface CodeMenuGroup {
   codes: Array<{ key: string; label: string; citation: string }>;
 }
 
-/** "Coduri" in the main menu: a list of every code, grouped. Works without JavaScript; the script only closes it. */
-export function CodesMenu({ groups }: { groups: CodeMenuGroup[] }) {
+/** One list of the main menu ("Coduri", "Proceduri", "Norme"). Works without JavaScript; the script only closes it. */
+export function CodesMenu({ group }: { group: CodeMenuGroup }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const pathname = usePathname();
   const isCurrent = (key: string) => pathname === codePath(key) || pathname.startsWith(`${codePath(key)}/`);
-  const current = groups.flatMap((g) => g.codes).find((c) => isCurrent(c.key));
+  const current = group.codes.some((c) => isCurrent(c.key));
 
   useEffect(() => {
     if (ref.current) ref.current.open = false;
@@ -39,25 +39,18 @@ export function CodesMenu({ groups }: { groups: CodeMenuGroup[] }) {
   }, []);
 
   return (
-    <details className="codes-menu" ref={ref}>
-      <summary data-current={current ? "" : undefined}>{current?.label ?? "Coduri"}</summary>
-      <div className="codes-menu-panel">
-        {groups.map((g) => (
-          <section key={g.name}>
-            <h2>{g.name}</h2>
-            <ul>
-              {g.codes.map((c) => (
-                <li key={c.key}>
-                  <Link href={codePath(c.key)} aria-current={isCurrent(c.key) ? "page" : undefined} onClick={() => ref.current && (ref.current.open = false)}>
-                    <span>{c.label}</span>
-                    <small>{c.citation}</small>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+    <details className="codes-menu" name="meniu-coduri" ref={ref}>
+      <summary data-current={current ? "" : undefined}>{group.name}</summary>
+      <ul className="codes-menu-panel">
+        {group.codes.map((c) => (
+          <li key={c.key}>
+            <Link href={codePath(c.key)} aria-current={isCurrent(c.key) ? "page" : undefined} onClick={() => ref.current && (ref.current.open = false)}>
+              <span>{c.label}</span>
+              <small>{c.citation}</small>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </details>
   );
 }

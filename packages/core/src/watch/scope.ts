@@ -23,8 +23,8 @@ export interface WatchedActSpec {
   key: string;
   scope: string;
   commonName: string;
-  /** Heading of the codes menu. */
-  group: string;
+  /** The menu that lists it: codes, codes of procedure and norms are kept apart (owner's decision, 2026-12-29). */
+  group: "Coduri" | "Proceduri" | "Norme";
   /**
    * Fewest articles a correct reading of the consolidated page can give. Fewer
    * means the page was misread: nothing is stored and the code stays hidden.
@@ -67,7 +67,7 @@ const NORMS =
 interface OtherCode {
   key: string;
   name: string;
-  group: string;
+  group: WatchedActSpec["group"];
   type: ActType;
   number: number;
   year: number;
@@ -107,7 +107,7 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
   {
     key: "normele-codului-fiscal",
     scope: FISCAL_SCOPE,
-    group: "Fiscal",
+    group: "Norme",
     commonName: "Normele metodologice de aplicare a Codului fiscal",
     citation: "Hotărârea Guvernului nr. 1/2016",
     records: [
@@ -126,7 +126,7 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
   {
     key: "codul-fiscal",
     scope: FISCAL_SCOPE,
-    group: "Fiscal",
+    group: "Coduri",
     commonName: "Codul fiscal",
     citation: "Legea nr. 227/2015",
     records: [
@@ -147,7 +147,7 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
   {
     key: "codul-de-procedura-fiscala",
     scope: FISCAL_SCOPE,
-    group: "Fiscal",
+    group: "Proceduri",
     commonName: "Codul de procedură fiscală",
     citation: "Legea nr. 207/2015",
     records: [
@@ -165,12 +165,12 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
     ],
     seeds: [{ title: "Codul de procedură fiscală", year: 2015 }],
   },
-  otherCode({ key: "codul-civil", name: "Codul civil", group: "Civil", type: "LEGE", number: 287, year: 2009, adopted: "17 iulie 2009", minArticles: 2500, mention: "civil", older: "186\\d" }),
-  otherCode({ key: "codul-de-procedura-civila", name: "Codul de procedură civilă", group: "Civil", type: "LEGE", number: 134, year: 2010, adopted: "1 iulie 2010", minArticles: 1000, mention: "de\\s+procedur[ăa]\\s+civil[ăa]", older: "186\\d|1900" }),
-  otherCode({ key: "codul-penal", name: "Codul penal", group: "Penal", type: "LEGE", number: 286, year: 2009, adopted: "17 iulie 2009", minArticles: 430, mention: "penal", older: "19[36]\\d" }),
-  otherCode({ key: "codul-de-procedura-penala", name: "Codul de procedură penală", group: "Penal", type: "LEGE", number: 135, year: 2010, adopted: "1 iulie 2010", minArticles: 580, mention: "de\\s+procedur[ăa]\\s+penal[ăa]", older: "19[36]\\d" }),
-  otherCode({ key: "codul-muncii", name: "Codul muncii", group: "Muncă și administrație", type: "LEGE", number: 53, year: 2003, adopted: "24 ianuarie 2003", minArticles: 270, mention: "muncii", older: "19\\d\\d" }),
-  otherCode({ key: "codul-administrativ", name: "Codul administrativ", group: "Muncă și administrație", type: "ORDONANTA_URGENTA", number: 57, year: 2019, adopted: "3 iulie 2019", minArticles: 600, mention: "administrativ" }),
+  otherCode({ key: "codul-civil", name: "Codul civil", group: "Coduri", type: "LEGE", number: 287, year: 2009, adopted: "17 iulie 2009", minArticles: 2500, mention: "civil", older: "186\\d" }),
+  otherCode({ key: "codul-de-procedura-civila", name: "Codul de procedură civilă", group: "Proceduri", type: "LEGE", number: 134, year: 2010, adopted: "1 iulie 2010", minArticles: 1000, mention: "de\\s+procedur[ăa]\\s+civil[ăa]", older: "186\\d|1900" }),
+  otherCode({ key: "codul-penal", name: "Codul penal", group: "Coduri", type: "LEGE", number: 286, year: 2009, adopted: "17 iulie 2009", minArticles: 430, mention: "penal", older: "19[36]\\d" }),
+  otherCode({ key: "codul-de-procedura-penala", name: "Codul de procedură penală", group: "Proceduri", type: "LEGE", number: 135, year: 2010, adopted: "1 iulie 2010", minArticles: 580, mention: "de\\s+procedur[ăa]\\s+penal[ăa]", older: "19[36]\\d" }),
+  otherCode({ key: "codul-muncii", name: "Codul muncii", group: "Coduri", type: "LEGE", number: 53, year: 2003, adopted: "24 ianuarie 2003", minArticles: 270, mention: "muncii", older: "19\\d\\d" }),
+  otherCode({ key: "codul-administrativ", name: "Codul administrativ", group: "Coduri", type: "ORDONANTA_URGENTA", number: 57, year: 2019, adopted: "3 iulie 2019", minArticles: 600, mention: "administrativ" }),
 ];
 
 /** Codes read in consolidated form, in menu order. */

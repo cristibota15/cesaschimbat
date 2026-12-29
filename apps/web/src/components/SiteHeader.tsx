@@ -47,7 +47,9 @@ export function SiteHeader({ session, codes }: { session: Session; codes: CodeMe
         ) : null}
       </div>
       <nav className="site-nav" aria-label="Navigare principală">
-        <CodesMenu groups={codes} />
+        {codes.map((g) => (
+          <CodesMenu key={g.name} group={g} />
+        ))}
         <ul>
           {NAV.map((n) => (
             <li key={n.href}>
