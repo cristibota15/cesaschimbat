@@ -570,3 +570,62 @@ export interface CodeSearchResponse {
     snippet: string;
   }>;
 }
+
+// History by day (/v1/days).
+
+export interface DaySummary {
+  date: string;
+  acts: number;
+  /** Listed by Monitorul Oficial, text not yet on legislatie.just.ro. */
+  pending: number;
+  issues: number;
+}
+
+export interface DaysResponse {
+  from: string;
+  items: DaySummary[];
+  nextBefore: string | null;
+}
+
+export type DayLinkKind = "AMENDS" | "REPEALS" | "APPROVES" | "IMPLEMENTS" | "CORRECTS" | "INTERPRETS";
+
+export interface DayLink {
+  kind: DayLinkKind;
+  name: string;
+  commonName: string | null;
+  subject: string | null;
+  /** Key of our consolidated code page. */
+  code: string | null;
+  slug: string | null;
+  foundIn: "title" | "text";
+  changeCount: number;
+  changes: Array<{ op: "MODIFY" | "INSERT" | "REPEAL"; label: string; newText: string | null; cut: boolean }>;
+}
+
+export interface DayAct {
+  slug: string;
+  title: string;
+  actType: ActType;
+  actNumber: string | null;
+  actYear: number | null;
+  issuer: string | null;
+  sourceUrl: string;
+  issue: { number: string; part: string | null } | null;
+  links: DayLink[];
+}
+
+export interface DayNotice {
+  id: string;
+  title: string;
+  issuer: string | null;
+  actNumber: string | null;
+  issue: { number: string; part: string | null };
+  issueUrl: string;
+  links: DayLink[];
+}
+
+export interface DayResponse {
+  date: string;
+  acts: DayAct[];
+  pending: DayNotice[];
+}

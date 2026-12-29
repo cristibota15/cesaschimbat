@@ -19,6 +19,7 @@ import { ReviewController } from "./review.controller.js";
 import { SearchController } from "./search.controller.js";
 import { WatchController } from "./watch.controller.js";
 import { CodesController } from "./codes.controller.js";
+import { DaysController } from "./days.controller.js";
 import { CronController } from "./cron.controller.js";
 import { FeatureGuard } from "./features.js";
 
@@ -43,6 +44,7 @@ import { FeatureGuard } from "./features.js";
     SearchController,
     CatalogController,
     WatchController,
+    DaysController,
     AuthController,
     MeController,
     UnsubscribeController,

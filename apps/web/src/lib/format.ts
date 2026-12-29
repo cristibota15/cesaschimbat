@@ -62,3 +62,11 @@ export function shortUrl(url: string): string {
     return url;
   }
 }
+
+const weekdayFmt = new Intl.DateTimeFormat("ro-RO", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** "2026-12-24" → "Joi, 24 decembrie 2026". */
+export function formatWeekday(date: string): string {
+  const s = weekdayFmt.format(new Date(`${date}T00:00:00Z`));
+  return s.charAt(0).toLocaleUpperCase("ro-RO") + s.slice(1);
+}

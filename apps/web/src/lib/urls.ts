@@ -87,3 +87,9 @@ export function codeChangesPath(key: string, page = 1): string {
 export function provisionAnchorId(provisionKey: string): string {
   return provisionKey ? `p-${provisionKey.replace(/#/g, "_").replace(/[^0-9A-Za-z^_]+/g, "-").replace(/^-|-$/g, "")}` : "articol";
 }
+
+// History by day.
+
+export function dayPath(date: string): string {
+  return `/zile/${date}`;
+}

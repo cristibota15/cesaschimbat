@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next";
 import { apiFetch } from "@/lib/api";
 import { notAfterToday } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
-import type { CodeDetail, CodeSummary, ListResponse } from "@/lib/types";
-import { actPath, codeArticlePath, codeChangesPath, codePath } from "@/lib/urls";
+import type { CodeDetail, CodeSummary, DaysResponse, ListResponse } from "@/lib/types";
+import { actPath, codeArticlePath, codeChangesPath, codePath, dayPath } from "@/lib/urls";
 
 export const revalidate = 3600;
 
-const STATIC_PAGES = ["/", "/fiscal", "/modificari", "/acte", "/categorii", "/surse", "/despre"];
+const STATIC_PAGES = ["/", "/zile", "/fiscal", "/modificari", "/acte", "/categorii", "/surse", "/despre"];
 
 /**
  * The fiscal codes (index, changes and every article: the pages people search for), the main pages and
@@ -17,6 +17,9 @@ const STATIC_PAGES = ["/", "/fiscal", "/modificari", "/acte", "/categorii", "/su
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const out: MetadataRoute.Sitemap = STATIC_PAGES.map((p) => ({ url: `${SITE_URL}${p === "/" ? "" : p}` }));
+
+  const days = await apiFetch<DaysResponse>("/v1/days?limit=60", { revalidate: 3600 }).catch(() => null);
+  for (const d of days?.ok ? days.data.items : []) out.push({ url: `${SITE_URL}${dayPath(d.date)}` });
 
   const codes = await apiFetch<{ items: CodeSummary[] }>("/v1/codes", { revalidate: 3600 }).catch(() => null);
   for (const summary of codes?.ok ? codes.data.items : []) {

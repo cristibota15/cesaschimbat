@@ -68,6 +68,8 @@ export interface RunSearchImportArgs {
   maxPages: number;
   /** Continue from the stored checkpoint instead of page 1. */
   resume?: boolean;
+  /** Read a window starting at this page. The query's own checkpoint is then neither used nor moved. */
+  fromPage?: number;
   signal?: AbortSignal;
   logger?: Logger;
   now?: () => Date;
@@ -92,7 +94,7 @@ export async function runSearchImport(args: RunSearchImportArgs): Promise<Import
     where: { sourceId_key: { sourceId: source.id, key: checkpointKey } },
   });
   const cursorPage = (checkpoint?.cursor as { nextPage?: number } | null)?.nextPage;
-  const firstPage = args.resume && checkpoint && !checkpoint.completed && cursorPage ? cursorPage : 1;
+  const firstPage = args.fromPage ?? (args.resume && checkpoint && !checkpoint.completed && cursorPage ? cursorPage : 1);
 
   await db.importJob.update({
     where: { id: importJobId },
@@ -199,11 +201,13 @@ export async function runSearchImport(args: RunSearchImportArgs): Promise<Import
 
     summary.pagesFetched++;
     summary.lastPage = page;
-    await db.syncCheckpoint.upsert({
-      where: { sourceId_key: { sourceId: source.id, key: checkpointKey } },
-      create: { sourceId: source.id, key: checkpointKey, cursor: { nextPage: page + 1, query: query as Prisma.InputJsonValue }, completed: result.isLastPage },
-      update: { cursor: { nextPage: page + 1, query: query as Prisma.InputJsonValue }, completed: result.isLastPage },
-    });
+    if (args.fromPage === undefined) {
+      await db.syncCheckpoint.upsert({
+        where: { sourceId_key: { sourceId: source.id, key: checkpointKey } },
+        create: { sourceId: source.id, key: checkpointKey, cursor: { nextPage: page + 1, query: query as Prisma.InputJsonValue }, completed: result.isLastPage },
+        update: { cursor: { nextPage: page + 1, query: query as Prisma.InputJsonValue }, completed: result.isLastPage },
+      });
+    }
     await db.importJob.update({
       where: { id: importJobId },
       data: {
@@ -222,7 +226,8 @@ export async function runSearchImport(args: RunSearchImportArgs): Promise<Import
     }
   }
 
-  summary.reachedPageLimit = !finished;
+  // A window ends where it was asked to end; nothing was left unread by surprise.
+  summary.reachedPageLimit = !finished && args.fromPage === undefined;
   summary.status = summary.recordsFailed > 0 ? "PARTIAL" : "SUCCEEDED";
   await db.importJob.update({ where: { id: importJobId }, data: { status: summary.status, finishedAt: new Date() } });
   await db.legislativeSource.update({

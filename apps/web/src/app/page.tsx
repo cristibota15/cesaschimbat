@@ -83,7 +83,7 @@ export default async function HomePage() {
       <section aria-labelledby="latest-h">
         <div className="section-heading">
           <h2 id="latest-h">Ultimele modificări</h2>
-          <Link href="/fiscal">Acte noi publicate în Monitorul Oficial</Link>
+          <Link href="/zile">Tot ce a apărut în Monitorul Oficial, pe zile</Link>
         </div>
         {latest.length ? (
           <ol className="act-list">

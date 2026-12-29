@@ -711,3 +711,146 @@ textarea {
     opacity: 0.5;
   }
 }
+
+/* History by day */
+
+.days {
+  border-top: 2px solid var(--ink);
+}
+
+.day {
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.day > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 1rem;
+  padding: 0.95rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.day > summary::-webkit-details-marker {
+  display: none;
+}
+
+.day > summary h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.day > summary h2::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.8rem;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.12rem) rotate(-45deg);
+}
+
+.day[open] > summary h2::before {
+  transform: translateY(-0.25rem) rotate(45deg);
+}
+
+.day > summary:hover h2 {
+  color: var(--link-hover);
+}
+
+.day-count {
+  color: var(--ink-3);
+  font-size: 0.92rem;
+}
+
+.day > :not(summary) {
+  margin-left: 1.45rem;
+}
+
+.day-permalink {
+  font-size: 0.88rem;
+  margin: 0.6rem 0 1.2rem;
+}
+
+.day-links {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+}
+
+.day-links > li + li {
+  margin-top: 0.45rem;
+}
+
+.day-link {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+.day-kind {
+  font-weight: 700;
+}
+
+.day-kind-amends,
+.day-kind-corrects {
+  color: var(--accent);
+}
+
+.day-kind-repeals {
+  color: var(--bad);
+}
+
+.day-changes summary,
+.day-others > summary {
+  cursor: pointer;
+  color: var(--link);
+  font-size: 0.92rem;
+  padding: 0.3rem 0;
+}
+
+.day-changes > ul {
+  list-style: none;
+  margin: 0.2rem 0 0.6rem;
+  padding: 0;
+}
+
+.day-changes > ul > li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.day-changes blockquote {
+  margin: 0.35rem 0 0;
+  padding: 0.5rem 0.8rem;
+  background: var(--ins-bg);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-width: var(--measure);
+}
+
+.day-op {
+  font-size: 0.82rem;
+  color: var(--ink-3);
+}
+
+.day-op-insert {
+  color: var(--ins-ink);
+}
+
+.day-op-repeal {
+  color: var(--del-ink);
+}
+
+.day-others {
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 40rem) {
+  .day > :not(summary) {
+    margin-left: 0;
+  }
+}

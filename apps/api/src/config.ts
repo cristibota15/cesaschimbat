@@ -77,6 +77,13 @@ const EnvSchema = z.object({
   CONSOLIDATED_MAX_HISTORY_PAGES: z.coerce.number().int().min(0).max(200).default(3),
   CONSOLIDATED_MIN_INTERVAL_MS: z.coerce.number().int().min(2000).default(5000),
   WATCH_MAX_PAGES_PER_QUERY: z.coerce.number().int().min(1).max(60).default(30),
+  /** Reads every act of the year from legislatie.just.ro for the day-by-day history (/v1/days). Off: the cron route answers "disabled". */
+  DAILY_ACTS_ENABLED: z
+    .enum(["0", "1", "false", "true", ""])
+    .default("")
+    .transform((v) => v === "1" || v === "true"),
+  /** First day of the history. Earlier days hold only the fiscal acts and would look complete when they are not. */
+  DAYS_FROM: z.iso.date().default("2026-12-01"),
   MO_BASE_URL: z.url().default("https://monitoruloficial.ro"),
   MO_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(30_000),
   MO_MIN_INTERVAL_MS: z.coerce.number().int().min(1000).default(3000),

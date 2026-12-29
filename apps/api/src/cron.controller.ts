@@ -5,12 +5,14 @@ import {
   DocumentPageClient,
   FISCAL_SCOPE,
   jobLog,
+  linkMoNotices,
   JustRoSoapProvider,
   markStaleActs,
   MonitorulOficialClient,
   runMoLatestCheck,
   runSearchImport,
   syncConsolidatedForms,
+  syncDailyActs,
   watchSearches,
   type Logger,
 } from "@lege/core";
@@ -49,6 +51,8 @@ const TASKS = {
   "mo-latest": { hours: [6, 10, 14, 18] },
   /** Daily legislatie.just.ro searches for acts touching the fiscal codes. */
   "watch-sync": { hours: [6] },
+  /** Every act of the year from legislatie.just.ro, for the history by day. Away from the hours of the other jobs. */
+  "daily-acts": { hours: [1, 9, 13, 21] },
   /** Database only: flag acts not verified recently. Any hour. */
   freshness: { hours: null },
 } as const satisfies Record<string, { hours: readonly number[] | null }>;
@@ -92,6 +96,8 @@ export class CronController {
       return { task: name, ran: false, reason: "outside-hours", localHour, hours };
     }
 
+    if (name === "daily-acts" && !this.config.DAILY_ACTS_ENABLED) return { task: name, ran: false, reason: "disabled", localHour };
+
     const started = Date.now();
     const result = await this.execute(name, now);
     const revalidated = name === "freshness" ? false : await this.revalidateWeb();
@@ -123,6 +129,18 @@ export class CronController {
       }
       case "watch-sync":
         return this.watchSync(now, signal);
+      case "daily-acts": {
+        const provider = this.justRo();
+        const daily = await syncDailyActs({
+          db: this.db,
+          provider,
+          // Leave a minute to finish the pages in hand before the budget's own abort.
+          deadline: new Date(now.getTime() + (c.CRON_TIME_BUDGET_SECONDS - 60) * 1000),
+          signal,
+          logger: this.logger,
+        });
+        return { ...daily, noticesLinked: await linkMoNotices(this.db) };
+      }
       case "freshness": {
         const olderThan = new Date(now.getTime() - c.SYNC_STALE_AFTER_HOURS * 3600_000);
         const flagged = await markStaleActs(this.db, { olderThan });
@@ -131,16 +149,21 @@ export class CronController {
     }
   }
 
-  /** The worker queues one ingest job per search; here they run one after another, then the classification. */
-  private async watchSync(now: Date, signal: AbortSignal) {
+  private justRo(): JustRoSoapProvider {
     const c = this.config;
-    const provider = new JustRoSoapProvider({
+    return new JustRoSoapProvider({
       endpoint: c.JUST_RO_SOAP_ENDPOINT,
       userAgent: c.JUST_RO_USER_AGENT,
       timeoutMs: c.JUST_RO_TIMEOUT_MS,
       minIntervalMs: c.JUST_RO_MIN_INTERVAL_MS,
       maxRetries: c.JUST_RO_MAX_RETRIES,
     });
+  }
+
+  /** The worker queues one ingest job per search; here they run one after another, then the classification. */
+  private async watchSync(now: Date, signal: AbortSignal) {
+    const c = this.config;
+    const provider = this.justRo();
     const maxPages = c.WATCH_MAX_PAGES_PER_QUERY;
     const searches: Array<{ importJobId: string; status: string; reachedPageLimit?: boolean; error?: string }> = [];
     for (const query of watchSearches(FISCAL_SCOPE, now)) {

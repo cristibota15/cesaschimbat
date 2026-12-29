@@ -1,5 +1,13 @@
 # Operations
 
+## History by day (/zile)
+
+- **What it shows:** every act published in Monitorul Oficial, Partea I, by day, and what each act does to others (`GET /v1/days`, `GET /v1/days/:date`). Links are read when a day is requested (`core/src/days/links.ts`), from the title and the start of the text; nothing is stored, so a better reader needs no backfill.
+- **Where acts come from:** cron `daily-acts` (1:30, 9:30, 13:30, 21:30 Romanian time, `DAILY_ACTS_ENABLED=true`). Each run reads the last 20 pages of `SearchAn=<year>`, then sweeps back towards page 1 where the previous run stopped. The first full pass is about 750 requests, 2 s apart, over a few days. After that a run sweeps 30 pages.
+- **State:** `SyncCheckpoint` key `daily-acts:<year>` (`lastPage`, `sweepNext`, `sweepsCompleted`).
+- **`DAYS_FROM`:** first day shown. Before the sweep has reached an older period, those days hold only the fiscal acts. Move it back only when `sweepsCompleted` is at least 1.
+- **Before turning it on:** DATA_SOURCES.md "Reuse conditions" recommends writing to the portal's operator first, since this reads the whole year.
+
 ## Deployment (initial, single host)
 
 > Production target: Vercel (web and API) with Supabase Postgres and Cloudflare DNS. Step by step, with the cron routes that replace the worker there: **docs/DEPLOY.md**. The single-host Docker setup below stays the development setup.

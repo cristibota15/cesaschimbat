@@ -44,6 +44,8 @@ export const TEST_ENV = {
   FEATURE_ASSISTANT: "1",
   // The captured fixtures are Codul muncii, outside the fiscal scope.
   CATALOG_SCOPE: "all",
+  // The captured acts are from 2003 on.
+  DAYS_FROM: "2000-01-01",
   SMTP_URL: "",
 };
 

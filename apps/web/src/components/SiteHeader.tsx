@@ -8,6 +8,7 @@ import { NavLink } from "./NavLink";
 import { NotificationsLink } from "./NotificationsLink";
 
 const NAV = [
+  { href: "/zile", label: "Istoric pe zile" },
   { href: codePath("codul-fiscal"), label: "Codul fiscal" },
   { href: codePath("normele-codului-fiscal"), label: "Normele" },
   { href: codePath("codul-de-procedura-fiscala"), label: "Procedura fiscală" },

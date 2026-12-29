@@ -15,6 +15,8 @@ import type {
   ArticleResponse,
   ChangeItem,
   CompareResponse,
+  DayResponse,
+  DaysResponse,
   DocumentResponse,
   ListResponse,
   StatsResponse,
@@ -100,6 +102,11 @@ export const getCompare = cache((slug: string, from: number, to: number) =>
 );
 
 export const getAmendments = cache((slug: string) => publicGet<AmendmentsResponse>(`/v1/acts/${encodeURIComponent(slug)}/amendments`));
+
+/** Days with acts published in Monitorul Oficial, newest first. */
+export const getDays = cache((before?: string) => publicGet<DaysResponse>(`/v1/days${before ? `?before=${encodeURIComponent(before)}` : ""}`));
+
+export const getDay = cache((date: string) => publicGet<DayResponse>(`/v1/days/${encodeURIComponent(date)}`));
 
 export const getCodes = cache(() => publicGet<{ items: CodeSummary[] }>("/v1/codes"));
 

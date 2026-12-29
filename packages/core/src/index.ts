@@ -42,3 +42,5 @@ export * from "./consolidated/page.js";
 export * from "./consolidated/provisions.js";
 export * from "./consolidated/sync.js";
 export * from "./providers/just-ro/document-page.js";
+export * from "./days/links.js";
+export * from "./days/daily-acts.js";
