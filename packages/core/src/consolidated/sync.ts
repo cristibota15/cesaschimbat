@@ -34,7 +34,8 @@ export interface ConsolidatedSyncArgs {
 
 export interface ConsolidatedCodeSummary {
   watchKey: string;
-  status: "created" | "unchanged" | "no-record" | "failed";
+  /** "older-page": the portal showed an earlier consolidation than the stored one; nothing was changed. */
+  status: "created" | "unchanged" | "older-page" | "no-record" | "failed";
   asOf: string | null;
   articles: number;
   changes: number;
@@ -64,7 +65,9 @@ export async function ensureJustRoHtmlSource(db: Db) {
 /** The record whose page shows the consolidated form: the code or norms text record, not the enacting act. */
 async function textRecord(db: Db, spec: WatchedActSpec) {
   const records = await resolveWatchedRecords(db, spec);
-  const textRecordIds = records.filter((r) => r.actType === "COD" || r.actType === "NORMA").map((r) => r.id);
+  let textRecordIds = records.filter((r) => r.actType === "COD" || r.actType === "NORMA").map((r) => r.id);
+  // Without a separate text record the enacting act's page may hold the code; `minArticles` tells whether it does.
+  if (!textRecordIds.length && spec.minArticles) textRecordIds = records.map((r) => r.id);
   if (!textRecordIds.length) return null;
   // A republished code has two records; the later one is kept up to date.
   return db.legalAct.findFirst({
@@ -94,6 +97,20 @@ export const CONSOLIDATED_READER_VERSION = 6;
 
 function structureHash(page: ConsolidatedPage): string {
   return sha256(JSON.stringify({ reader: CONSOLIDATED_READER_VERSION, documentId: page.documentId, asOf: page.asOf, units: page.units }));
+}
+
+/** "12-14, 90" for the numbers absent between 1 and the highest article read; shows what a misread page lost. */
+export function missingNumbers(keys: string[], maxRanges = 25): string {
+  const have = new Set(keys.map(Number).filter(Number.isInteger));
+  const max = Math.max(0, ...have);
+  const ranges: string[] = [];
+  for (let n = 1; n <= max; n++) {
+    if (have.has(n)) continue;
+    const from = n;
+    while (n < max && !have.has(n + 1)) n++;
+    ranges.push(from === n ? `${n}` : `${from}-${n}`);
+  }
+  return `${ranges.slice(0, maxRanges).join(", ") || "none"}${ranges.length > maxRanges ? ", …" : ""} (highest ${max})`;
 }
 
 function iso(d: CalendarDate | null): string | null {
@@ -151,13 +168,26 @@ export async function syncConsolidatedForms(args: ConsolidatedSyncArgs): Promise
       const page = parseConsolidatedPage(fetched.body);
       if (!page.asOf) throw new Error("the page lists no consolidation date");
       summary.asOf = iso(page.asOf);
-      const read = consolidatedArticles(page).filter((a) => a.kind === "ARTICLE").length;
-      if (spec.minArticles && read < spec.minArticles) throw new Error(`only ${read} articles read, at least ${spec.minArticles} expected`);
+      const read = consolidatedArticles(page).filter((a) => a.kind === "ARTICLE");
+      if (spec.minArticles && read.length < spec.minArticles) {
+        throw new Error(`only ${read.length} articles read, at least ${spec.minArticles} expected; missing: ${missingNumbers(read.map((a) => a.key))}`);
+      }
+      // The portal sometimes serves an earlier consolidation at the same address
+      // (Codul fiscal, 2026-12-29). A newer text is never replaced by an older one.
+      const current = await db.consolidatedText.findFirst({ where: { watchKey: spec.key, isCurrent: true }, select: { id: true, asOf: true } });
+      if (current && toUtcDate(page.asOf) < current.asOf) {
+        summary.status = "older-page";
+        logger?.warn({ watchKey: spec.key, shown: summary.asOf, stored: current.asOf.toISOString().slice(0, 10) }, "the portal shows an older consolidation; the stored one is kept");
+        continue;
+      }
       const hash = structureHash(page);
       const existing = await db.consolidatedText.findUnique({ where: { watchKey_contentHash: { watchKey: spec.key, contentHash: hash } } });
       let textId: string;
       if (existing) {
-        await db.consolidatedText.update({ where: { id: existing.id }, data: { lastCheckedAt: now() } });
+        await db.$transaction([
+          db.consolidatedText.updateMany({ where: { watchKey: spec.key, isCurrent: true, id: { not: existing.id } }, data: { isCurrent: false } }),
+          db.consolidatedText.update({ where: { id: existing.id }, data: { lastCheckedAt: now(), isCurrent: true } }),
+        ]);
         textId = existing.id;
       } else {
         const { doc: raw } = await storeRawDocument(db, {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseConsolidatedPage } from "../../src/consolidated/page.js";
 import { consolidatedArticles } from "../../src/consolidated/provisions.js";
+import { missingNumbers } from "../../src/consolidated/sync.js";
 import { findMentions } from "../../src/watch/classify.js";
 import { isWatchedRecord, watchedAct } from "../../src/watch/scope.js";
 
@@ -33,5 +34,8 @@ describe("the other codes", () => {
     const a = consolidatedArticles(parseConsolidatedPage(html));
     expect(a.map((x) => x.key)).toEqual(["1381", "1382"]);
     expect(a[0]!.divisions.join(" / ")).toContain("§1.");
+  });
+  it("names the articles a misread page lost", () => {
+    expect(missingNumbers(["1", "2", "5", "5^1", "7"])).toBe("3-4, 6 (highest 7)");
   });
 });

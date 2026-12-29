@@ -71,8 +71,8 @@ interface OtherCode {
   type: ActType;
   number: number;
   year: number;
-  /** "17 iulie 2009", as the text record's title says. */
-  adopted: string;
+  /** "17 iulie 2009", as the text record's title says; left out when the portal finds nothing with it. */
+  adopted?: string;
   minArticles: number;
   /** The name as acts write it, in any case: "Codului penal". */
   mention: string;
@@ -99,7 +99,7 @@ function otherCode(c: OtherCode): WatchedActSpec {
       { pattern: new RegExp(String.raw`(?<!\p{L})Codul(?:ui)?\s+${c.mention}(?!\p{L})${older}`, "giu"), confidence: 0.8 },
     ],
     searches: () => [],
-    seeds: [{ title: `${c.name} din ${c.adopted}`, year: c.year }],
+    seeds: [{ title: c.adopted ? `${c.name} din ${c.adopted}` : c.name, year: c.year }],
   };
 }
 
@@ -170,7 +170,7 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
   otherCode({ key: "codul-penal", name: "Codul penal", group: "Coduri", type: "LEGE", number: 286, year: 2009, adopted: "17 iulie 2009", minArticles: 430, mention: "penal", older: "19[36]\\d" }),
   otherCode({ key: "codul-de-procedura-penala", name: "Codul de procedură penală", group: "Proceduri", type: "LEGE", number: 135, year: 2010, adopted: "1 iulie 2010", minArticles: 580, mention: "de\\s+procedur[ăa]\\s+penal[ăa]", older: "19[36]\\d" }),
   otherCode({ key: "codul-muncii", name: "Codul muncii", group: "Coduri", type: "LEGE", number: 53, year: 2003, adopted: "24 ianuarie 2003", minArticles: 270, mention: "muncii", older: "19\\d\\d" }),
-  otherCode({ key: "codul-administrativ", name: "Codul administrativ", group: "Coduri", type: "ORDONANTA_URGENTA", number: 57, year: 2019, adopted: "3 iulie 2019", minArticles: 600, mention: "administrativ" }),
+  otherCode({ key: "codul-administrativ", name: "Codul administrativ", group: "Coduri", type: "ORDONANTA_URGENTA", number: 57, year: 2019, minArticles: 600, mention: "administrativ" }),
 ];
 
 /** Codes read in consolidated form, in menu order. */

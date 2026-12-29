@@ -139,4 +139,23 @@ describe("consolidated forms", () => {
     expect(summary.codes[0]).toMatchObject({ status: "no-record" });
     expect(requested).toEqual([]);
   });
+
+  it("keeps the newer text when the portal shows an older one, and restores a newer one stored before", async () => {
+    await ingest([CODE, OUG52]);
+    const current = async () => (await db.consolidatedText.findMany({ where: { isCurrent: true } })).map((t) => t.asOf.toISOString().slice(0, 10));
+    await syncConsolidatedForms({ db, client: scriptedClient(PAGES).client, watchKey: "codul-fiscal" });
+
+    const stale = { ...PAGES, "5001": PAGES["315385"] };
+    const older = await syncConsolidatedForms({ db, client: scriptedClient(stale).client, watchKey: "codul-fiscal" });
+    expect(older.codes[0]).toMatchObject({ status: "older-page" });
+    expect(await current()).toEqual(["2026-12-11"]);
+
+    // What happened on 2026-12-29: the older text had become the current one.
+    const newer = await db.consolidatedText.findFirstOrThrow({ where: { isCurrent: true } });
+    const { id: _id, createdAt: _c, history, preamble, ...copy } = newer;
+    await db.consolidatedText.update({ where: { id: newer.id }, data: { isCurrent: false } });
+    await db.consolidatedText.create({ data: { ...copy, history: history as Prisma.InputJsonValue, preamble: preamble as Prisma.InputJsonValue, contentHash: "0".repeat(64), asOf: new Date("2026-10-25"), isCurrent: true } });
+    await syncConsolidatedForms({ db, client: scriptedClient(PAGES).client, watchKey: "codul-fiscal" });
+    expect(await current()).toEqual(["2026-12-11"]);
+  });
 });
