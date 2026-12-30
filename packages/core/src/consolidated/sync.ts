@@ -174,10 +174,16 @@ export async function syncConsolidatedForms(args: ConsolidatedSyncArgs): Promise
       }
       // The portal sometimes serves an earlier consolidation at the same address
       // (Codul fiscal, 2026-12-29). A newer text is never replaced by an older one.
-      const current = await db.consolidatedText.findFirst({ where: { watchKey: spec.key, isCurrent: true }, select: { id: true, asOf: true } });
-      if (current && toUtcDate(page.asOf) < current.asOf) {
+      const newest = await db.consolidatedText.findFirst({ where: { watchKey: spec.key }, orderBy: [{ asOf: "desc" }, { lastCheckedAt: "desc" }], select: { id: true, asOf: true, isCurrent: true } });
+      if (newest && toUtcDate(page.asOf) < newest.asOf) {
         summary.status = "older-page";
-        logger?.warn({ watchKey: spec.key, shown: summary.asOf, stored: current.asOf.toISOString().slice(0, 10) }, "the portal shows an older consolidation; the stored one is kept");
+        if (!newest.isCurrent) {
+          await db.$transaction([
+            db.consolidatedText.updateMany({ where: { watchKey: spec.key, isCurrent: true }, data: { isCurrent: false } }),
+            db.consolidatedText.update({ where: { id: newest.id }, data: { isCurrent: true } }),
+          ]);
+        }
+        logger?.warn({ watchKey: spec.key, shown: summary.asOf, stored: newest.asOf.toISOString().slice(0, 10), restored: !newest.isCurrent }, "the portal shows an older consolidation; the newest stored one is used");
         continue;
       }
       const hash = structureHash(page);

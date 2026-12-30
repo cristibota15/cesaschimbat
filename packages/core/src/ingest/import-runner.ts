@@ -220,7 +220,9 @@ export async function runSearchImport(args: RunSearchImportArgs): Promise<Import
       },
     });
 
-    if (result.isLastPage) {
+    // The source also answers short or empty pages in the middle of a year's list
+    // (2026-12-29), so a window is read to its end; only an open-ended import stops here.
+    if (result.isLastPage && args.fromPage === undefined) {
       finished = true;
       break;
     }

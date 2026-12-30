@@ -155,6 +155,12 @@ describe("consolidated forms", () => {
     const { id: _id, createdAt: _c, history, preamble, ...copy } = newer;
     await db.consolidatedText.update({ where: { id: newer.id }, data: { isCurrent: false } });
     await db.consolidatedText.create({ data: { ...copy, history: history as Prisma.InputJsonValue, preamble: preamble as Prisma.InputJsonValue, contentHash: "0".repeat(64), asOf: new Date("2026-10-25"), isCurrent: true } });
+    const mixUp = () => db.$transaction([db.consolidatedText.updateMany({ data: { isCurrent: false } }), db.consolidatedText.updateMany({ where: { contentHash: "0".repeat(64) }, data: { isCurrent: true } })]);
+    // The portal still shows the older one: the newer stored text comes back anyway.
+    await syncConsolidatedForms({ db, client: scriptedClient(stale).client, watchKey: "codul-fiscal" });
+    expect(await current()).toEqual(["2026-12-11"]);
+    await mixUp();
+    expect(await current()).toEqual(["2026-10-25"]);
     await syncConsolidatedForms({ db, client: scriptedClient(PAGES).client, watchKey: "codul-fiscal" });
     expect(await current()).toEqual(["2026-12-11"]);
   });

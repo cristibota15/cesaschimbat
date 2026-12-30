@@ -217,7 +217,7 @@ function readBody(nodes: ChildNode[], into: Unit): void {
       }
       // A paragraph can hold nested paragraphs and units; keep them in order.
       flushText();
-      const nested = n.children.some((c) => isElement(c) && (unitKind(classOf(c)) || classOf(c) === "S_PAR"));
+      const nested = holdsArticle(n) || n.children.some((c) => isElement(c) && (unitKind(classOf(c)) || classOf(c) === "S_PAR"));
       if (nested) {
         const par = emptyUnit("PAR", "", "");
         readBody(n.children, par);
@@ -276,6 +276,11 @@ function readUnit(el: Element, kind: UnitKind): Unit {
   for (const c of el.children) {
     if (!isElement(c) || c === body) continue;
     const cls = classOf(c);
+    // Articles beside the body, or in a unit without one, belong to the unit too.
+    if (kind !== "ART" && (cls === "S_ART" || holdsArticle(c))) {
+      readBody([c], unit);
+      continue;
+    }
     if (cls === "S_PAR") {
       const note = parseChangeNote(decodeText(c));
       if (note) unit.notes.push(note);

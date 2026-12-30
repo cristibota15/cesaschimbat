@@ -173,6 +173,10 @@ function splitFirstAlineat(u: Unit): void {
   u.children = [first, ...u.children];
 }
 
+function groupsArticles(u: Unit): boolean {
+  return u.children.some((c) => c.kind === "ART" || groupsArticles(c));
+}
+
 /** Articles, annexes and norms points in document order, with their divisions. */
 export function consolidatedArticles(page: ConsolidatedPage): ConsolidatedArticleData[] {
   const out: ConsolidatedArticleData[] = [];
@@ -188,6 +192,14 @@ export function consolidatedArticles(page: ConsolidatedPage): ConsolidatedArticl
     // its alineats come as siblings ("1." with an empty body, then "(1)" …).
     let point: ConsolidatedArticleData | null = null;
     for (const u of units) {
+      // Whatever its class, a unit with articles inside it groups articles: Codul
+      // civil has levels below the section that are marked as points or paragraphs.
+      if (u.kind !== "ART" && u.kind !== "ANX" && !DIVISION_KINDS.has(u.kind) && groupsArticles(u)) {
+        point = null;
+        const label = [u.label, u.name].filter(Boolean).join(" ");
+        walk(u.children, label ? [...divisions, label] : divisions);
+        continue;
+      }
       if (u.kind === "PCT" && divisions.length) {
         const key = pointKey(u.label, divisions);
         if (key) {

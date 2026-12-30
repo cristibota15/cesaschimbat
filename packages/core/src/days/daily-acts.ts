@@ -143,7 +143,8 @@ export async function syncDailyActs(args: DailyActsArgs): Promise<DailyActsSumma
 
   // Newest pages first, in both parts: if time runs out, the latest days are the ones already read.
   const tailFrom = Math.max(1, summary.lastPage - (args.tailPages ?? 20) + 1);
-  for (let to = summary.lastPage; to >= tailFrom; to -= CHUNK) {
+  // An empty page can hide the pages after it from the search above: never read less far than last time.
+  for (let to = Math.max(summary.lastPage, saved?.lastPage ?? 0); to >= tailFrom; to -= CHUNK) {
     if (outOfTime()) return { ...summary, stopped: "time" };
     await read(Math.max(tailFrom, to - CHUNK + 1), to, "tail");
   }

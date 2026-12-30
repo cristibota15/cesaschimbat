@@ -38,4 +38,22 @@ describe("the other codes", () => {
   it("names the articles a misread page lost", () => {
     expect(missingNumbers(["1", "2", "5", "5^1", "7"])).toBe("3-4, 6 (highest 7)");
   });
+  it("finds articles whatever unit groups them", () => {
+    const art = (n: number) => `<span class="S_ART"><span class="S_ART_TTL">Articolul ${n}</span><span class="S_ART_BDY">Text ${n}</span></span>`;
+    const box = (c: string, label: string, body: string) => `<span class="S_${c}"><span class="S_${c}_TTL">${label}</span><span class="S_${c}_BDY">${body}</span></span>`;
+    const inner = [
+      art(1),
+      box("PCT", "1.", art(2) + art(3)), // marked as a point
+      `<span class="S_PAR">Subtitlu <span><span>${art(4)}</span></span></span>`, // inside a paragraph
+      `<span class="S_BLC"><span class="S_BLC_BDY">${art(5)}</span></span>`,
+      `<span class="S_SSEC"><span class="S_SSEC_TTL">§2.</span>${art(6)}</span>`, // no body element
+      box("SSEC", "§3.", art(7)) ,
+      art(8),
+    ].join("");
+    const html = `<input id="id_act" value="9"/><div id="div_Formaconsolidata"><span class="S_DEN">CODUL CIVIL</span>${box("SEC", "Secțiunea 1", inner)}</div>`;
+    const a = consolidatedArticles(parseConsolidatedPage(html));
+    expect(a.map((x) => x.key)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
+    expect(a[1]!.divisions).toEqual(["Secțiunea 1", "1."]);
+    expect(a[7]!.divisions).toEqual(["Secțiunea 1"]);
+  });
 });

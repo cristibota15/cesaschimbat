@@ -50,4 +50,16 @@ describe("syncDailyActs", () => {
     expect(last.sweepsCompleted).toBe(1);
     expect(await db.legalAct.count()).toBe(200);
   });
+
+  it("reads past empty and short pages in the middle of the list", async () => {
+    const provider = new ScriptedAuthoritativeProvider((_q, page) =>
+      syntheticSearchResponse(page > 12 || page === 9 ? [] : Array.from({ length: page === 4 ? 3 : 10 }, (_, i) => syntheticAct(1000 + page * 10 + i))),
+    );
+    await syncDailyActs({ db, provider, now: () => NOW, deadline: later });
+    // 12 pages: one empty, one with 3 records.
+    const last = (await syncDailyActs({ db, provider, now: () => NOW, deadline: later })).lastPage;
+    expect(last).toBeGreaterThan(0);
+    const ids = new Set((await db.legalAct.findMany({ select: { sourceIdentifier: true } })).map((a) => a.sourceIdentifier));
+    expect([...ids].length).toBe(103);
+  });
 });

@@ -78,6 +78,8 @@ interface OtherCode {
   mention: string;
   /** Years of older codes with the same name. */
   older?: string;
+  /** Search that finds the record, when the code has none under its own name. */
+  seed?: SearchQuery;
 }
 
 function otherCode(c: OtherCode): WatchedActSpec {
@@ -99,7 +101,7 @@ function otherCode(c: OtherCode): WatchedActSpec {
       { pattern: new RegExp(String.raw`(?<!\p{L})Codul(?:ui)?\s+${c.mention}(?!\p{L})${older}`, "giu"), confidence: 0.8 },
     ],
     searches: () => [],
-    seeds: [{ title: c.adopted ? `${c.name} din ${c.adopted}` : c.name, year: c.year }],
+    seeds: [c.seed ?? { title: c.adopted ? `${c.name} din ${c.adopted}` : c.name, year: c.year }],
   };
 }
 
@@ -170,7 +172,7 @@ export const WATCHED_ACTS: readonly WatchedActSpec[] = [
   otherCode({ key: "codul-penal", name: "Codul penal", group: "Coduri", type: "LEGE", number: 286, year: 2009, adopted: "17 iulie 2009", minArticles: 430, mention: "penal", older: "19[36]\\d" }),
   otherCode({ key: "codul-de-procedura-penala", name: "Codul de procedură penală", group: "Proceduri", type: "LEGE", number: 135, year: 2010, adopted: "1 iulie 2010", minArticles: 580, mention: "de\\s+procedur[ăa]\\s+penal[ăa]", older: "19[36]\\d" }),
   otherCode({ key: "codul-muncii", name: "Codul muncii", group: "Coduri", type: "LEGE", number: 53, year: 2003, adopted: "24 ianuarie 2003", minArticles: 270, mention: "muncii", older: "19\\d\\d" }),
-  otherCode({ key: "codul-administrativ", name: "Codul administrativ", group: "Coduri", type: "ORDONANTA_URGENTA", number: 57, year: 2019, minArticles: 600, mention: "administrativ" }),
+  otherCode({ key: "codul-administrativ", name: "Codul administrativ", group: "Coduri", type: "ORDONANTA_URGENTA", number: 57, year: 2019, /* the portal keeps it as OUG 57/2019 */ seed: { number: 57, year: 2019, title: "Codul administrativ" }, minArticles: 600, mention: "administrativ" }),
 ];
 
 /** Codes read in consolidated form, in menu order. */
