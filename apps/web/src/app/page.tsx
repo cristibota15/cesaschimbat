@@ -40,10 +40,11 @@ export default async function HomePage() {
   return (
     <div className="page">
       <section className="page-header home-hero">
-        <h1>Codul fiscal la zi, cu fiecare modificare la vedere</h1>
+        <h1>Codurile României la zi, cu fiecare modificare la vedere</h1>
         <p className="lead">
-          Codul fiscal, Normele de aplicare și Codul de procedură fiscală, în forma consolidată de pe legislatie.just.ro. La fiecare articol
-          modificat vedeți versiunea veche și versiunea nouă, data de la care se aplică și actul care a făcut schimbarea.
+          Codul fiscal, Codul civil, Codul penal, Codul muncii, codurile de procedură și Normele Codului fiscal, în forma
+          consolidată de pe legislatie.just.ro. La fiecare articol modificat vedeți versiunea veche și versiunea nouă, data de la care se aplică
+          și actul care a făcut schimbarea.
         </p>
         <form action="/cautare" method="get" role="search" className="inline-search">
           <label htmlFor="home-q">Căutați în coduri</label>
