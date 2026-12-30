@@ -1061,3 +1061,22 @@ del.diff {
   flex-wrap: wrap;
   gap: 0.2rem 1.2rem;
 }
+
+.latest-filters {
+  margin-bottom: 1.5rem;
+}
+
+.latest-section + .latest-section,
+.latest-section + .fine {
+  margin-top: 2.5rem;
+}
+
+.latest-filters .change-links + .change-links {
+  margin-top: 0.6rem;
+}
+
+.latest-filters a[aria-current="true"] {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}

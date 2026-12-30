@@ -6,7 +6,6 @@ import {
   DocumentPageClient,
   FISCAL_SCOPE,
   jobLog,
-  linkMoNotices,
   JustRoSoapProvider,
   markStaleActs,
   MonitorulOficialClient,
@@ -50,7 +49,7 @@ const TASKS = {
   "consolidated-sync": { hours: [6, 10, 14, 18] },
   /** Monitorul Oficial home page, four reads a day. */
   "mo-latest": { hours: [6, 10, 14, 18] },
-  /** Daily legislatie.just.ro searches for acts touching the fiscal codes. */
+  /** Weekly (vercel.json: Mondays) legislatie.just.ro searches for the fiscal codes, a cross-check of daily-acts. */
   "watch-sync": { hours: [6] },
   /** Every act of the year from legislatie.just.ro, for the history by day. Away from the hours of the other jobs. */
   "daily-acts": { hours: [1, 9, 13, 21] },
@@ -142,7 +141,9 @@ export class CronController {
           signal,
           logger: this.logger,
         });
-        return { ...daily, noticesLinked: await linkMoNotices(this.db) };
+        // New acts reach /ultimele-modificari now, not at the weekly watch-sync. Also links the notices.
+        const classified = await classifyWatchedActs(this.db, { logger: this.logger });
+        return { ...daily, classified, noticesLinked: classified.noticesLinked };
       }
       case "freshness": {
         const olderThan = new Date(now.getTime() - c.SYNC_STALE_AFTER_HOURS * 3600_000);

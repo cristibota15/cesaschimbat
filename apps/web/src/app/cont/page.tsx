@@ -122,7 +122,7 @@ export default async function AccountPage() {
               </ol>
             ) : (
               <p className="empty">
-                Nu aveți acte favorite. Folosiți „Adaugă la favorite” pe pagina unui act sau pe pagina <Link href="/fiscal">Fiscal</Link>.
+                Nu aveți acte favorite. Folosiți „Adaugă la favorite” pe pagina unui act sau pe pagina <Link href="/ultimele-modificari">Ultimele modificări</Link>.
               </p>
             )}
           </section>

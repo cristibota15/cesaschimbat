@@ -139,7 +139,7 @@ export default async function AmendmentsPage({ params }: P) {
   const count = r.targets.reduce((n, t) => n + t.changes.length, 0);
   return (
     <div className="page">
-      <Breadcrumbs items={[{ href: "/", label: "Acasă" }, { href: "/fiscal", label: "Fiscal" }, { href: actPath(slug), label: r.act.title.slice(0, 60) }, { label: "Versiune veche vs nouă" }]} />
+      <Breadcrumbs items={[{ href: "/", label: "Acasă" }, { href: "/ultimele-modificari", label: "Ultimele modificări" }, { href: actPath(slug), label: r.act.title.slice(0, 60) }, { label: "Versiune veche vs nouă" }]} />
       <header className="page-header">
         <h1>Versiune veche vs nouă</h1>
         <p className="lead">

@@ -6,7 +6,7 @@ import { getSessionForced, personalFetch } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { WATCH_KIND_LABEL } from "@/lib/labels";
 import type { NotificationItem } from "@/lib/types";
-import { actPath, amendmentsPath, comparePath } from "@/lib/urls";
+import { actPath, amendmentsPath, comparePath, latestPath } from "@/lib/urls";
 import { MarkAllRead } from "./MarkAllRead";
 
 export const metadata: Metadata = { title: "Notificări", robots: { index: false } };
@@ -43,7 +43,7 @@ function NotificationBody({ n }: { n: NotificationItem }) {
         <p className="act-item-sub">
           {gazette(p.publication) ?? null}{" "}
           {p.slug && (p.kind === "AMENDS" || p.kind === "REPEALS") ? <Link href={amendmentsPath(p.slug)}>Versiune veche vs nouă</Link> : null}{" "}
-          {p.watchKey ? <Link href={`/fiscal?act=${p.watchKey}`}>Toate modificările</Link> : null}
+          {p.watchKey ? <Link href={latestPath({ act: p.watchKey })}>Toate modificările</Link> : null}
         </p>
       </>
     );
@@ -56,7 +56,7 @@ function NotificationBody({ n }: { n: NotificationItem }) {
         </p>
         <p className="act-item-title">{p.title ?? "Act nou"}</p>
         <p className="act-item-sub">
-          {gazette(p.issue)} <Link href="/fiscal">Vedeți pe pagina Fiscal</Link>
+          {gazette(p.issue)} <Link href="/ultimele-modificari">Vedeți ultimele modificări</Link>
         </p>
       </>
     );
@@ -108,7 +108,7 @@ export default async function NotificationsPage() {
         </>
       ) : (
         <p className="empty">
-          Nu aveți notificări. Adăugați un act la favorite din pagina lui sau de pe pagina <Link href="/fiscal">Fiscal</Link> pentru a fi anunțat când se
+          Nu aveți notificări. Adăugați un act la favorite din pagina lui sau de pe pagina <Link href="/ultimele-modificari">Ultimele modificări</Link> pentru a fi anunțat când se
           schimbă. <Link href="/cont#alerte">Acte favorite</Link>
         </p>
       )}

@@ -124,7 +124,7 @@ zi la fiecare oră aleasă, tot anul.
 |---|---|---|
 | `consolidated-sync` (Codul fiscal, Norme, CPF) | 6, 10, 14, 18 | 14 s fără schimbări; câteva minute cu o consolidare nouă și pagini de istoric |
 | `mo-latest` (prima pagină a Monitorului Oficial) | 6:05, 10:05, 14:05, 18:05 | 1,4 s |
-| `watch-sync` (5 căutări legislatie.just.ro + clasificare) | 6:15 | 99 s |
+| `watch-sync` (5 căutări legislatie.just.ro + clasificare) | luni, 6:15 | 99 s |
 | `freshness` (doar baza de date) | 3:30 / 4:30 | sub 1 s |
 
 Duratele au fost măsurate local pe 2026-12-15, prin aceeași rută. Un job se

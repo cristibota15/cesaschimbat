@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiUrl}/:path*` }];
   },
+  // The page was fiscal-only until 2026-12-30; old links and notification emails point there. The query (?act=) is kept.
+  async redirects() {
+    return [{ source: "/fiscal", destination: "/ultimele-modificari", permanent: true }];
+  },
   async headers() {
     return [
       {

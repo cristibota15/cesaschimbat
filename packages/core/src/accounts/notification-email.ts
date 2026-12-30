@@ -80,7 +80,7 @@ export function describeNotification(n: NotificationLike, webUrl: string): strin
         `${commonName ?? "Act favorit"}: publicat azi în Monitorul Oficial, textul nu este încă disponibil`,
         title,
         gazette(p["issue"]),
-        url(webUrl, "/fiscal"),
+        url(webUrl, "/ultimele-modificari"),
       ].filter((l): l is string => !!l);
     case "act.new_version":
       return [`${title ?? "Act favorit"}: ${VERSION_REASON[str(p["reason"]) ?? ""] ?? "text nou"}`, actLink].filter((l): l is string => !!l);

@@ -40,7 +40,7 @@ describe("describeNotification", () => {
     );
     expect(lines[0]).toContain("textul nu este încă disponibil");
     expect(lines).toContain("Monitorul Oficial, Partea I bis, nr. 963 bis din 15.12.2026");
-    expect(lines.at(-1)).toBe("https://lege.example/fiscal");
+    expect(lines.at(-1)).toBe("https://lege.example/ultimele-modificari");
   });
 
   it("a new version gives the reason and the act link; unknown kinds degrade to the title", () => {

@@ -88,6 +88,18 @@ export function provisionAnchorId(provisionKey: string): string {
   return provisionKey ? `p-${provisionKey.replace(/#/g, "_").replace(/[^0-9A-Za-z^_]+/g, "-").replace(/^-|-$/g, "")}` : "articol";
 }
 
+// Latest acts touching the codes.
+
+export const LATEST_PATH = "/ultimele-modificari";
+
+export function latestPath({ act, applying }: { act?: string | undefined; applying?: boolean }): string {
+  const q = new URLSearchParams();
+  if (act) q.set("act", act);
+  if (applying) q.set("tip", "aplicare");
+  const qs = q.toString();
+  return qs ? `${LATEST_PATH}?${qs}` : LATEST_PATH;
+}
+
 // History by day.
 
 export function dayPath(date: string): string {

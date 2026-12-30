@@ -7,7 +7,7 @@ import { actPath, codeArticlePath, codeChangesPath, codePath, dayPath } from "@/
 
 export const revalidate = 3600;
 
-const STATIC_PAGES = ["/", "/zile", "/fiscal", "/modificari", "/acte", "/categorii", "/surse", "/despre"];
+const STATIC_PAGES = ["/", "/zile", "/ultimele-modificari", "/modificari", "/acte", "/categorii", "/surse", "/despre"];
 
 /**
  * The fiscal codes (index, changes and every article: the pages people search for), the main pages and

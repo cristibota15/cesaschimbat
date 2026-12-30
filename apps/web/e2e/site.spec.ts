@@ -80,8 +80,9 @@ test("sign in with an emailed link, save an article, follow an act, sign out", a
   await expect(page.getByRole("link", { name: "Autentificare" })).toBeVisible();
 });
 
-test("fiscal page renders its heading and the watched acts", async ({ page }) => {
+test("latest changes page renders, and the old address leads to it", async ({ page }) => {
   await page.goto("/fiscal");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Legislație fiscală");
-  await expect(page.getByRole("link", { name: "Toate" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ultimele modificări");
+  await expect(page).toHaveURL(/\/ultimele-modificari$/);
+  await expect(page.getByRole("link", { name: "Toate codurile" })).toBeVisible();
 });

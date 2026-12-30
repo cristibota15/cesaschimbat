@@ -63,7 +63,7 @@ core/src/watch/watch-store.ts classifyWatchedActs (checkpointed, per-act lock, n
                               runMoLatestCheck (monitoruloficial.ro home page → MonitorulOficialNotice), linkMoNotices
 worker: watch-sync (daily) queues ordinary ingest jobs with params.watch; each runs classification afterwards
         mo-latest (4 a day, enforced in config) ; watch-classify (manual) ; notify-email (every 15 min, needs SMTP)
-api:    GET /v1/watch/:scope      web: /fiscal
+api:    GET /v1/watch/:scope      web: /ultimele-modificari (both scopes)
 ```
 
 `WatchMatch` and notices are derived data: they can be deleted and rebuilt from stored acts (`watch:classify --all`), and they never change a text. Classification never reaches 1.0 confidence. It is tested against real titles reviewed by hand (`test/fixtures/just-ro/2026-12-15/watch-titles.json`).

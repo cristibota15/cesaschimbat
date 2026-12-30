@@ -44,7 +44,11 @@ export interface DailyActsArgs {
   tailPages?: number;
   /** Most sweep pages in one run until the year has been read once. */
   sweepPages?: number;
-  /** The same afterwards, when the sweep only looks for acts listed out of order. */
+  /**
+   * The same afterwards, when the sweep only looks for acts listed out of order.
+   * With the defaults, four runs a day make about 1,100 requests a week, inside
+   * the volume described to the portal's operator (DATA_SOURCES.md, "Reuse conditions").
+   */
   steadySweepPages?: number;
   signal?: AbortSignal;
   logger?: Logger;
@@ -142,14 +146,14 @@ export async function syncDailyActs(args: DailyActsArgs): Promise<DailyActsSumma
   };
 
   // Newest pages first, in both parts: if time runs out, the latest days are the ones already read.
-  const tailFrom = Math.max(1, summary.lastPage - (args.tailPages ?? 20) + 1);
+  const tailFrom = Math.max(1, summary.lastPage - (args.tailPages ?? 15) + 1);
   // An empty page can hide the pages after it from the search above: never read less far than last time.
   for (let to = Math.max(summary.lastPage, saved?.lastPage ?? 0); to >= tailFrom; to -= CHUNK) {
     if (outOfTime()) return { ...summary, stopped: "time" };
     await read(Math.max(tailFrom, to - CHUNK + 1), to, "tail");
   }
 
-  let budget = summary.sweepsCompleted ? (args.steadySweepPages ?? 30) : (args.sweepPages ?? 200);
+  let budget = summary.sweepsCompleted ? (args.steadySweepPages ?? 20) : (args.sweepPages ?? 200);
   if (summary.sweepNext < 1 || summary.sweepNext >= tailFrom) summary.sweepNext = tailFrom - 1;
   while (summary.sweepNext >= 1 && budget > 0) {
     if (outOfTime()) {

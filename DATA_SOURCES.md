@@ -95,6 +95,14 @@ Consequences for this project:
 2. `LegislativeSource.reuseTermsConfirmedAt` stays `null` until an operator records a decision. Scheduled discovery jobs against this source are not registered, and the per-job page cap (`JUST_RO_MAX_PAGES_PER_JOB`, default 5) stays in force.
 3. **Recommended before bulk ingestion:** write to the Ministry of Justice (portal operator) describing the intended volume (estimate below) and asking for limits or a bulk channel.
 
+**Operator's answer (Ministry of Justice, December 2026)** to our description of 1,000–1,200 requests a week:
+
+- The volume is within the recommended parameters. Limit: **at most 5 requests a second**, at any hour. We keep 2 s between requests.
+- No incremental sync, notification or export exists; periodic querying is the way to find new or changed acts.
+- The web service returns original forms only. Consolidated forms and their history are, for now, available through the portal's web interface. A new version of the portal, with an API for consolidated forms, is announced without a date.
+- Recommended: name the source, keep the links to the portal, and say that texts are informative and consolidated forms unofficial. Responsibility for reuse, commercial use included, is the user's.
+- **Still open:** the answer does not address our automated reading of the consolidated web pages (§4). Ask, and move to the new API when it appears.
+
 ### What this means for synchronization
 
 - **Incremental sync** cannot use modification dates. The options are re-running searches and comparing SHA-256 content hashes (implemented), and discovering new acts through `SearchAn=<current year>`.

@@ -9,7 +9,7 @@ import { NotificationsLink } from "./NotificationsLink";
 
 const NAV = [
   { href: "/zile", label: "Istoric pe zile" },
-  { href: "/fiscal", label: "Acte noi" },
+  { href: "/ultimele-modificari", label: "Ultimele modificări" },
   { href: "/cautare", label: "Căutare" },
   ...(FEATURES.assistant ? [{ href: "/asistent", label: "Asistent" }] : []),
   { href: "/surse", label: "Surse" },

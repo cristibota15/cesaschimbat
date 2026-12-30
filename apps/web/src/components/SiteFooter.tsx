@@ -12,7 +12,7 @@ export function SiteFooter({ codes }: { codes: CodeMenuGroup[] }) {
             Important
           </h2>
           <p>
-            Textul autentic al unui act normativ este cel publicat în Monitorul Oficial al României. Formele consolidate nu sunt oficiale și nu pot
+            Textele au caracter informativ. Textul autentic al unui act normativ este cel publicat în Monitorul Oficial al României. Formele consolidate nu sunt oficiale și nu pot
             fi citate în documente oficiale. {SITE_DOMAIN} nu stabilește dacă un act este în vigoare și nu oferă consultanță juridică.
           </p>
           <p>
@@ -49,7 +49,7 @@ export function SiteFooter({ codes }: { codes: CodeMenuGroup[] }) {
               </li>
             ))}
             <li>
-              <Link href="/fiscal">Acte noi publicate</Link>
+              <Link href="/ultimele-modificari">Ultimele modificări</Link>
             </li>
             <li>
               <Link href="/cautare">Căutare</Link>

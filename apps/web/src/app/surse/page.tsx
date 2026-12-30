@@ -31,8 +31,8 @@ export default async function SourcesPage() {
         ))}
       </ul>
       <p>
-        Textele sunt preluate prin serviciul oficial al Portalului Legislativ, la cerere și în ritm redus. Fiecare răspuns al sursei este
-        păstrat neschimbat, iar textul afișat poate fi urmărit până la răspunsul din care provine.
+        Actele sunt preluate prin serviciul web al Portalului Legislativ, iar formele consolidate ale codurilor, din paginile publice ale
+        portalului, în ritm redus. Fiecare răspuns al sursei este păstrat neschimbat, iar textul afișat poate fi urmărit până la răspunsul din care provine.
       </p>
 
       <h2>Ce formă a textului citiți</h2>

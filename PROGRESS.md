@@ -1,5 +1,10 @@
 # Progress
 
+## Ultimele modificări for all codes; portal volume (2026-12-30)
+
+- `/fiscal` ("Acte noi", fiscal codes only) is now `/ultimele-modificari`: acts that change any of the codes, one entry per act, with the changed articles, a filter by code and a second list for interpretations and implementing acts. `/fiscal` redirects there. Acts that only mention a code are no longer listed; `/zile` has every act.
+- The operator accepted the request volume (DATA_SOURCES.md). `daily-acts` reads 15 + 20 pages a run instead of 20 + 30, and `watch-sync` runs on Mondays on Vercel: about 1,100 requests a week instead of about 1,800. `daily-acts` now classifies the acts it reads.
+
 ## Ready for Vercel + Supabase + Cloudflare (2026-12-15)
 
 - **API runs as one Vercel function** (`apps/api/api/index.js` → `dist/vercel.cjs`, a single esbuild bundle of `src/serverless.ts`, because Vercel cannot `require()` the ESM-only NestJS 12; `apps/api/vercel.json`); the long-running server shares the same setup (`src/bootstrap.ts`).

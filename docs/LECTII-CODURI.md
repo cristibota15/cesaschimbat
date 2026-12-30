@@ -183,7 +183,7 @@ Orice regulă nouă de citire înseamnă:
    | `apps/api/src/acts.controller.ts` | `scopeFilter()` |
    | `apps/api/src/cron.controller.ts` | `watchSearches(FISCAL_SCOPE…)` |
    | `apps/web/src/lib/types.ts` | tipul `WatchKey` |
-   | `apps/web/src/app/fiscal/page.tsx` | lista `WATCH_KEYS` |
+   | `apps/web/src/app/ultimele-modificari/page.tsx` | lista `SCOPES` |
    | `apps/web/src/components/SiteHeader.tsx` și `SiteFooter.tsx` | linkurile |
    | `packages/core/src/amendments/view.ts` | `ARTICLE_BASED` |
    | `packages/core/src/consolidated/provisions.ts` | `APPLIES_TO` (doar pentru Norme) |
