@@ -18,7 +18,7 @@ export function featureEnabled(config: ApiConfig, name: FeatureName): boolean {
 @Injectable()
 export class FeatureGuard implements CanActivate {
   constructor(
-    private readonly reflector: Reflector,
+    @Inject(Reflector) private readonly reflector: Reflector,
     @Inject(API_CONFIG) private readonly config: ApiConfig,
   ) {}
 
